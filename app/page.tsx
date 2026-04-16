@@ -1,0 +1,361 @@
+'use client';
+
+import { useScrollAnimations } from '@/hooks/useScrollAnimations';
+import HeroBlob from '@/components/HeroBlob';
+import Image from 'next/image';
+import { useMemo, useState } from 'react';
+import Navbar from '@/components/Navbar';
+import { StatCounter } from '@/components/StatCounter';
+import { MediaPlayer } from '@/components/MediaPlayer';
+
+export default function Home() {
+  useScrollAnimations();
+  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
+
+  const glitchBlocks = useMemo(() => {
+    return [...Array(12)].map((_, i) => (i * 7 % 11) > 5 ? 1 : 0);
+  }, []);
+
+  const barcodeBars = useMemo(() => {
+    return [...Array(24)].map((_, i) => ({
+      width: ((i * 13 % 7) * 0.5 + 1) + 'px',
+      height: ((i * 17 % 100) + 20) + '%'
+    }));
+  }, []);
+
+  return (
+    <main className="bg-[#0A0A0A] min-h-screen">
+      <Navbar />
+
+      {/* SECTION 1 — HERO */}
+      <section data-zoom="in" className="bg-[#E8DCC8] text-[#1A1612] relative z-10">
+        <div className="parallax-bg bg-[#E8DCC8]"></div>
+        <div className="section-inner relative z-10 pt-32 pb-0 flex flex-col min-h-screen">
+          
+          {/* Main Wordmark */}
+          <div className="flex-grow flex flex-col justify-center items-center px-6 md:px-12 mt-12 mb-8">
+            <h1 className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center">
+              VAMPIRE SEX
+            </h1>
+          </div>
+
+          {/* Green Accent Bar */}
+          <div className="w-full bg-[#4A7C3F] text-[#F2EDE4] border-y-[1.5px] border-[#1A1612] py-3 px-6 md:px-12 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="flex items-center gap-4 from-left">
+              {/* Glitch Pattern Block */}
+              <div className="w-16 h-6 flex gap-[2px]">
+                {glitchBlocks.map((opacity, i) => (
+                  <div key={i} className="h-full w-full bg-[#1A1612]" style={{ opacity }}></div>
+                ))}
+              </div>
+            </div>
+            <div className="text-center md:absolute md:left-1/2 md:-translate-x-1/2">
+              <span className="text-sm tracking-widest">UNDERGROUND MUSIC & STREETWEAR</span>
+            </div>
+            <div className="flex items-center gap-4 from-right">
+              <span className="text-xs tracking-widest opacity-80">LIMITED / DROP 001</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </div>
+          </div>
+
+          {/* Bottom Right Elements */}
+          <div className="absolute bottom-6 right-6 md:right-12 flex items-end gap-6 from-right hidden md:flex">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1612" strokeWidth="2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <div className="flex gap-[2px] h-12 items-end">
+              {barcodeBars.map((style, i) => (
+                <div key={i} className="bg-[#1A1612]" style={style}></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3D BLOB SECTION */}
+      <section data-zoom="neutral" className="relative z-0 -mt-[6vh] hidden md:block">
+        <HeroBlob />
+      </section>
+
+      {/* SECTION 2 — ABOUT / DESCRIPTOR */}
+      <section data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] border-y-[1.5px] border-[#1A1612] relative z-20">
+        <div className="grid grid-cols-1 md:grid-cols-2">
+          <div className="p-12 md:p-24 border-b-[1.5px] md:border-b-0 md:border-r-[1.5px] border-[#1A1612] flex items-center justify-center from-left">
+            {/* Abstract geometric line drawing */}
+            <div className="relative w-48 h-48">
+              <div className="absolute inset-0 rounded-full border-[1.5px] border-[#1A1612]"></div>
+              <div className="absolute inset-0 rounded-[100%] border-[1.5px] border-[#1A1612] scale-y-50"></div>
+              <div className="absolute inset-0 rounded-[100%] border-[1.5px] border-[#1A1612] scale-x-50"></div>
+              <div className="absolute top-1/2 left-0 right-0 h-[1.5px] bg-[#1A1612] -translate-y-1/2"></div>
+              <div className="absolute left-1/2 top-0 bottom-0 w-[1.5px] bg-[#1A1612] -translate-x-1/2"></div>
+            </div>
+          </div>
+          <div className="p-12 md:p-24 flex items-center from-right">
+            <p className="text-lg md:text-xl leading-relaxed max-w-lg">
+              Vampire Sex is an underground music project at the intersection 
+              of rap, dark electronic, and raw streetwear culture. 
+              <br/><br/>
+              Limited drops. No restock. No compromise.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3 — MARQUEE TICKER */}
+      <section data-zoom="neutral" className="bg-[#1A1612] text-[#F2EDE4] py-4 overflow-hidden border-b-[1.5px] border-[#4A7C3F] relative z-20">
+        <div className="flex whitespace-nowrap animate-[marquee_20s_linear_infinite]">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="flex items-center font-sans text-4xl tracking-wide">
+              <span className="mx-6">VAMPIRE SEX</span>
+              <span className="text-[#4A7C3F]">✦</span>
+              <span className="mx-6">CRIMSON BLOODLINE</span>
+              <span className="text-[#4A7C3F]">✦</span>
+              <span className="mx-6">UNDERGROUND MUSIC</span>
+              <span className="text-[#4A7C3F]">✦</span>
+              <span className="mx-6">LIMITED 50 UNITS</span>
+              <span className="text-[#4A7C3F]">✦</span>
+              <span className="mx-6">NO RESTOCK</span>
+              <span className="text-[#4A7C3F]">✦</span>
+              <span className="mx-6">DROP 001</span>
+              <span className="text-[#4A7C3F]">✦</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* SECTION 4 — PRODUCT GRID */}
+      <section data-zoom="out" className="bg-[#0A0A0A] text-[#F2EDE4] py-24 px-6 md:px-12 relative z-30">
+        <div className="parallax-bg bg-[#0A0A0A]"></div>
+        <div className="section-inner relative z-10 max-w-[1600px] mx-auto">
+          <h2 className="font-sans text-6xl md:text-8xl mb-12 from-left tracking-tighter">CRIMSON COLLECTION</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-[0.5px] bg-[#1A1612] border-[0.5px] border-[#1A1612]">
+            {/* Card 1 (2-col span) */}
+            <div className="md:col-span-2 bg-[#E8DCC8] text-[#1A1612] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-left">
+              <div className="aspect-[4/3] relative mb-8 bg-[#0A0A0A]/5">
+                <Image src="/images/vs_urban_tees_1776346145677.png" alt="Crimson Relic Tee" fill className="object-cover mix-blend-multiply" />
+              </div>
+              <div className="flex justify-between items-end">
+                <div>
+                  <h3 className="font-sans text-5xl mb-2 tracking-tighter">CRIMSON RELIC TEE</h3>
+                  <p className="text-sm opacity-60">BLOODLINE 01 — ED. OF 100</p>
+                </div>
+                <div className="text-xl">$45</div>
+              </div>
+            </div>
+
+            {/* Card 2 */}
+            <div className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-right">
+              <div className="aspect-square relative mb-8 bg-[#1A1612]">
+                <Image src="/images/vs_urban_hoodies_1776346269547.png" alt="Void Covenant Hoodie" fill className="object-cover opacity-80" />
+              </div>
+              <div className="flex justify-between items-end">
+                <div>
+                  <h3 className="font-sans text-4xl mb-2 tracking-tighter">VOID COVENANT HOODIE</h3>
+                  <p className="text-sm opacity-60">BLOODLINE 01 — ED. OF 50</p>
+                </div>
+                <div className="text-xl">$85</div>
+              </div>
+            </div>
+
+            {/* Card 3 */}
+            <div className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-left">
+              <div className="absolute top-4 right-4 bg-[#4A7C3F] text-[#F2EDE4] text-xs px-2 py-1 z-10">LOW STOCK</div>
+              <div className="aspect-square relative mb-8 bg-[#1A1612]">
+                <Image src="/images/vs_studio_caps_1776346579559.png" alt="Nocturne Crown Snapback" fill className="object-cover opacity-80" />
+              </div>
+              <div className="flex justify-between items-end">
+                <div>
+                  <h3 className="font-sans text-4xl mb-2 tracking-tighter">NOCTURNE CROWN SNAPBACK</h3>
+                  <p className="text-sm opacity-60">BLOODLINE 01 — ED. OF 50</p>
+                </div>
+                <div className="text-xl">$35</div>
+              </div>
+            </div>
+
+            {/* Card 4 */}
+            <div className="md:col-span-2 bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-right">
+              <div className="aspect-[2/1] relative mb-8 bg-[#1A1612]">
+                <Image src="/images/vs_studio_jackets_1776346376867.png" alt="Parish Cloak Jacket" fill className="object-cover opacity-80" />
+              </div>
+              <div className="flex justify-between items-end">
+                <div>
+                  <h3 className="font-sans text-5xl mb-2 tracking-tighter">PARISH CLOAK JACKET</h3>
+                  <p className="text-sm opacity-60">BLOODLINE 01 — ED. OF 25</p>
+                </div>
+                <div className="text-xl">$120</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5 — HEX VENOM USB FEATURE */}
+      <section data-zoom="in" className="bg-[#1A1612] text-[#F2EDE4] border-y-[1.5px] border-[#4A7C3F] relative z-40 overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-12 max-w-[1600px] mx-auto min-h-[400px]">
+          <div className="md:col-span-6 lg:col-span-5 relative h-[400px] md:h-auto border-b-[1.5px] md:border-b-0 md:border-r-[1.5px] border-[#4A7C3F] overflow-hidden group">
+            <Image 
+              src="/images/vs_hex_venom_usb_1776351651692.png" 
+              alt="Hex Venom USB Concept" 
+              fill 
+              className="object-cover grayscale hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100" 
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1612] to-transparent opacity-60"></div>
+          </div>
+          <div className="md:col-span-6 lg:col-span-7 p-12 flex flex-col justify-center from-right bg-[#1A1612]/80 backdrop-blur-sm relative z-10">
+            <div className="flex items-center gap-4 mb-4">
+              <span className="bg-[#4A7C3F] text-[#F2EDE4] text-[10px] tracking-[0.2em] px-2 py-1 uppercase">Physical Drop</span>
+              <span className="text-[#4A7C3F] text-[10px] tracking-[0.2em] font-mono">ED. 001/050</span>
+            </div>
+            <h2 className="font-sans text-7xl tracking-tighter mb-6 leading-none italic uppercase">HEX VENOM USB</h2>
+            <div className="space-y-4 max-w-lg mb-8">
+              <p className="text-lg opacity-90 leading-relaxed font-light">
+                Premium 32GB industrial-grade storage. Pre-loaded with <span className="text-[#4A7C3F]">The Unreleased Sex Tapes</span>, isolated stems, and exclusive Miami live sets.
+              </p>
+              <ul className="text-xs tracking-widest opacity-60 space-y-2 uppercase">
+                <li>• Hand-numbered & Laser Engraved</li>
+                <li>• Rugged Zinc Alloy Housing</li>
+                <li>• Instant Access to High-Fidelity WAVs</li>
+              </ul>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center gap-8 border-t border-[#4A7C3F]/30 pt-8">
+              <div className="text-5xl font-sans tracking-tighter text-[#4A7C3F] italic">$25</div>
+              <button className="bg-[#E8DCC8] text-[#1A1612] px-12 py-5 font-sans text-2xl tracking-[0.1em] hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-all duration-300 w-full sm:w-auto uppercase italic">
+                Secure the Venom
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6 — BOOKINGS & EPK */}
+      <section data-zoom="neutral" className="bg-[#0A0A0A] text-[#F2EDE4] py-24 px-6 md:px-12 relative z-50 overflow-hidden">
+        <div className="max-w-[1600px] mx-auto from-bottom">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 relative z-10">
+            
+            {/* Left Column: EPK & Media Player */}
+            <div className="space-y-12">
+              <div>
+                <h2 className="font-sans text-6xl tracking-tighter mb-6">ELECTRONIC PRESS KIT</h2>
+                <a 
+                  href="/epk.pdf" 
+                  download
+                  className="inline-flex items-center gap-4 bg-[#E8DCC8] text-[#1A1612] px-8 py-4 font-sans text-2xl tracking-wide hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-colors"
+                >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  DOWNLOAD EPK
+                </a>
+              </div>
+              
+              <MediaPlayer />
+            </div>
+
+            {/* Right Column: Stats & Bookings */}
+            <div className="space-y-12 flex flex-col justify-between">
+              <div>
+                <div className="flex justify-between items-end mb-6">
+                  <h2 className="font-sans text-5xl tracking-tighter">BOOK VAMPIRE SEX</h2>
+                </div>
+                <button 
+                  onClick={() => setIsOfferModalOpen(true)}
+                  className="w-full text-left bg-[#1A1612] text-[#F2EDE4] border-[1.5px] border-[#4A7C3F] p-8 flex justify-between items-center group hover:bg-[#4A7C3F] transition-colors"
+                >
+                  <span className="font-sans text-3xl tracking-widest">MAKE AN OFFER</span>
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="group-hover:translate-x-2 transition-transform">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <StatCounter end={2.71} suffix="M" label="Total Streams" />
+                <StatCounter end={10.2} suffix="K+" label="Total Followers" />
+                <StatCounter end={31.6} suffix="K" label="Total Shazams" />
+                <StatCounter end={9.9} suffix="M" label="Total Video Views" />
+              </div>
+              
+            </div>
+            
+          </div>
+          
+          {/* VAMPIRE SEX EDITORIAL SHOT */}
+          <div className="mt-24 w-full aspect-[21/9] relative bg-[#1A1612] border-[1.5px] border-[#4A7C3F] overflow-hidden group">
+            <Image src="/images/vs_studio_layered_1776346661986.png" alt="Vampire Sex Models" fill className="object-cover opacity-80 mix-blend-plus-lighter grayscale group-hover:grayscale-0 transition-all duration-1000 scale-105 group-hover:scale-100" />
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span className="font-sans text-[10vw] tracking-tighter text-[#1A1612] mix-blend-color-burn">VAMPIRE SEX</span>
+            </div>
+            <div className="absolute bottom-6 right-6 border border-[#4A7C3F] text-[#E8DCC8] px-3 py-1 text-xs">AESTHETIC NO.1</div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 7 — FOOTER */}
+      <section data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] py-12 px-6 md:px-12 relative z-50">
+        <footer className="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+          <div className="font-sans text-4xl tracking-tighter">
+            VAMPIRE SEX
+          </div>
+          <div className="flex gap-8 text-sm">
+            <a href="https://instagram.com/vampiresexworldwide" className="hover:text-[#4A7C3F] transition-colors">INSTAGRAM</a>
+            <a href="https://open.spotify.com/artist/2qP2zz3K0jWe9OP7v7KLVV" className="hover:text-[#4A7C3F] transition-colors">SPOTIFY</a>
+            <a href="mailto:vampiresexworldwide@gmail.com" className="hover:text-[#4A7C3F] transition-colors">CONTACT</a>
+          </div>
+          <div className="text-xs opacity-60">
+            © VAMPIRE SEX 2026 — ALL RIGHTS RESERVED
+          </div>
+        </footer>
+      </section>
+
+      {/* MAKE OFFER MODAL */}
+      {isOfferModalOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#0A0A0A]/90 backdrop-blur-sm">
+          <div className="bg-[#1A1612] border-[1.5px] border-[#4A7C3F] w-full max-w-2xl relative shadow-2xl">
+            <button 
+              onClick={() => setIsOfferModalOpen(false)}
+              className="absolute top-6 right-6 text-[#F2EDE4] hover:text-[#4A7C3F] transition-colors z-10"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+            <div className="p-8 md:p-12">
+              <h3 className="font-sans text-4xl tracking-tighter text-[#F2EDE4] mb-8 border-b-[1.5px] border-[#4A7C3F] pb-4">SUBMIT AN OFFER</h3>
+              <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); alert('Offer Submitted'); setIsOfferModalOpen(false); }}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Event Name / Promoter</label>
+                    <input type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Date & Location</label>
+                    <input type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Offer Amount ($USD)</label>
+                  <input type="number" required placeholder="10000" className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] font-sans text-2xl tracking-widest focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Additional Context</label>
+                  <textarea rows={3} className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors"></textarea>
+                </div>
+                <button type="submit" className="w-full bg-[#E8DCC8] text-[#1A1612] py-4 font-sans text-2xl tracking-wide hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-colors">
+                  SEND OFFER
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+    </main>
+  );
+}
