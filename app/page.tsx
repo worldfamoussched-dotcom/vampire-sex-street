@@ -11,6 +11,8 @@ import { MediaPlayer } from '@/components/MediaPlayer';
 export default function Home() {
   useScrollAnimations();
   const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
+  const [registrySubmitted, setRegistrySubmitted] = useState(false);
+  const [offerSubmitted, setOfferSubmitted] = useState(false);
 
   const glitchBlocks = useMemo(() => {
     return [...Array(12)].map((_, i) => (i * 7 % 11) > 5 ? 1 : 0);
@@ -323,27 +325,39 @@ export default function Home() {
             First access. Exclusive unreleased.<br />No restock. No exceptions.
           </p>
 
-          <form
-            className="flex flex-col sm:flex-row gap-0 w-full max-w-lg from-left mt-2"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <input
-              type="email"
-              placeholder="YOUR EMAIL ADDRESS"
-              className="flex-1 bg-transparent border-[1.5px] border-[#4A7C3F] sm:border-r-0 p-4 text-[#F2EDE4] text-xs tracking-widest placeholder:opacity-30 focus:outline-none focus:border-[#E8DCC8] transition-colors"
-            />
-            <button
-              type="submit"
-              className="bg-[#4A7C3F] text-[#F2EDE4] px-8 py-4 font-sans text-xs tracking-[0.25em] uppercase hover:bg-[#E8DCC8] hover:text-[#1A1612] transition-all duration-300 border-[1.5px] border-[#4A7C3F] whitespace-nowrap"
-            >
-              SECURE ACCESS
-            </button>
-          </form>
-
-          <div className="flex items-center gap-3 text-[10px] tracking-widest mt-2">
-            <span className="font-mono text-[#4A7C3F]">412</span>
-            <span className="opacity-30">/ 500 MEMBERS REGISTERED</span>
-          </div>
+          {registrySubmitted ? (
+            <div className="flex flex-col items-center gap-3 mt-2 from-left">
+              <div className="flex items-center gap-3 border-[1.5px] border-[#4A7C3F] px-8 py-4">
+                <div className="w-1.5 h-1.5 rounded-full bg-[#4A7C3F]"></div>
+                <span className="text-xs tracking-[0.25em] text-[#4A7C3F] uppercase">Access Secured — You&apos;re In</span>
+              </div>
+              <span className="text-[10px] tracking-widest opacity-30">Watch your inbox.</span>
+            </div>
+          ) : (
+            <>
+              <form
+                className="flex flex-col sm:flex-row gap-0 w-full max-w-lg from-left mt-2"
+                onSubmit={(e) => { e.preventDefault(); setRegistrySubmitted(true); }}
+              >
+                <input
+                  type="email"
+                  required
+                  placeholder="YOUR EMAIL ADDRESS"
+                  className="flex-1 bg-transparent border-[1.5px] border-[#4A7C3F] sm:border-r-0 p-4 text-[#F2EDE4] text-xs tracking-widest placeholder:opacity-30 focus:outline-none focus:border-[#E8DCC8] transition-colors"
+                />
+                <button
+                  type="submit"
+                  className="bg-[#4A7C3F] text-[#F2EDE4] px-8 py-4 font-sans text-xs tracking-[0.25em] uppercase hover:bg-[#E8DCC8] hover:text-[#1A1612] transition-all duration-300 border-[1.5px] border-[#4A7C3F] whitespace-nowrap"
+                >
+                  SECURE ACCESS
+                </button>
+              </form>
+              <div className="flex items-center gap-3 text-[10px] tracking-widest mt-2">
+                <span className="font-mono text-[#4A7C3F]">412</span>
+                <span className="opacity-30">/ 500 MEMBERS REGISTERED</span>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -352,15 +366,15 @@ export default function Home() {
         <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="text-[9px] tracking-[0.35em] opacity-30 uppercase shrink-0">Stream Everywhere</span>
           <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10 text-[10px] tracking-[0.25em]">
-            <a href="https://open.spotify.com/artist/2qP2zz3K0jWe9OP7v7KLVV" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">SPOTIFY</a>
+            <a href="https://open.spotify.com/artist/2qP2zz3K0jWe9OP7v7KLVV" target="_blank" rel="noopener noreferrer" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">SPOTIFY</a>
             <span className="opacity-15">·</span>
-            <a href="#" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">TRAXSOURCE</a>
+            <a href="https://www.traxsource.com/artist/702904/vampire-sex" target="_blank" rel="noopener noreferrer" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">TRAXSOURCE</a>
             <span className="opacity-15">·</span>
-            <a href="#" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">BEATPORT</a>
+            <a href="https://www.beatport.com/artist/vampire-sex/982055" target="_blank" rel="noopener noreferrer" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">BEATPORT</a>
             <span className="opacity-15">·</span>
-            <a href="#" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">APPLE MUSIC</a>
+            <a href="#" className="opacity-30 cursor-not-allowed">APPLE MUSIC</a>
             <span className="opacity-15">·</span>
-            <a href="#" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">SOUNDCLOUD</a>
+            <a href="#" className="opacity-30 cursor-not-allowed">SOUNDCLOUD</a>
           </div>
           <span className="text-[9px] tracking-[0.25em] opacity-20 font-mono shrink-0 uppercase">Sex Sells Rec.</span>
         </div>
@@ -400,7 +414,7 @@ export default function Home() {
               <p className="text-[9px] tracking-[0.3em] opacity-40 uppercase">Follow</p>
               <div className="flex flex-col gap-1">
                 <a href="https://instagram.com/vampiresexworldwide" className="text-sm tracking-wider hover:text-[#4A7C3F] transition-colors">Instagram</a>
-                <a href="https://open.spotify.com/artist/2qP2zz3K0jWe9OP7v7KLVV" className="text-sm tracking-wider hover:text-[#4A7C3F] transition-colors">Spotify</a>
+                <a href="https://open.spotify.com/artist/2qP2zz3K0jWe9OP7v7KLVV" target="_blank" rel="noopener noreferrer" className="text-sm tracking-wider hover:text-[#4A7C3F] transition-colors">Spotify</a>
               </div>
             </div>
           </div>
@@ -428,29 +442,44 @@ export default function Home() {
             </button>
             <div className="p-8 md:p-12">
               <h3 className="font-sans text-4xl tracking-tighter text-[#F2EDE4] mb-8 border-b-[1.5px] border-[#4A7C3F] pb-4">SUBMIT AN OFFER</h3>
-              <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); alert('Offer Submitted'); setIsOfferModalOpen(false); }}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Event Name / Promoter</label>
-                    <input type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+              {offerSubmitted ? (
+                <div className="py-16 flex flex-col items-center gap-6 text-center">
+                  <div className="w-2 h-2 rounded-full bg-[#4A7C3F]"></div>
+                  <p className="font-sans text-3xl tracking-tighter text-[#F2EDE4]">Offer Received.</p>
+                  <p className="text-xs tracking-[0.2em] opacity-50 uppercase">We&apos;ll be in touch at vampiresexworldwide@gmail.com</p>
+                  <button
+                    type="button"
+                    onClick={() => { setIsOfferModalOpen(false); setOfferSubmitted(false); }}
+                    className="mt-4 text-xs tracking-[0.25em] opacity-40 hover:opacity-100 transition-opacity uppercase"
+                  >
+                    Close
+                  </button>
+                </div>
+              ) : (
+                <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); setOfferSubmitted(true); }}>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <label htmlFor="offer-event" className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Event Name / Promoter</label>
+                      <input id="offer-event" type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                    </div>
+                    <div className="space-y-2">
+                      <label htmlFor="offer-date" className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Date & Location</label>
+                      <input id="offer-date" type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                    </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Date & Location</label>
-                    <input type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                    <label htmlFor="offer-amount" className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Offer Amount ($USD)</label>
+                    <input id="offer-amount" type="number" required placeholder="10000" className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] font-sans text-2xl tracking-widest focus:outline-none focus:border-[#E8DCC8] transition-colors" />
                   </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Offer Amount ($USD)</label>
-                  <input type="number" required placeholder="10000" className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] font-sans text-2xl tracking-widest focus:outline-none focus:border-[#E8DCC8] transition-colors" />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Additional Context</label>
-                  <textarea rows={3} className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors"></textarea>
-                </div>
-                <button type="submit" className="w-full bg-[#E8DCC8] text-[#1A1612] py-4 font-sans text-2xl tracking-wide hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-colors">
-                  SEND OFFER
-                </button>
-              </form>
+                  <div className="space-y-2">
+                    <label htmlFor="offer-context" className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Additional Context</label>
+                    <textarea id="offer-context" rows={3} className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors"></textarea>
+                  </div>
+                  <button type="submit" className="w-full bg-[#E8DCC8] text-[#1A1612] py-4 font-sans text-2xl tracking-wide hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-colors">
+                    SEND OFFER
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         </div>
