@@ -15,7 +15,7 @@ const CONFIG = {
   },
   overlap: {
     yOffset:   '-6vh', // how much sections overlap each other
-    zIndexBase: 1,     // z-index stacking base
+    zIndexBase: 20,    // must stay above blob (z-15) and hero (z-10)
   },
   parallax: {
     bg: {
@@ -77,9 +77,11 @@ function initSectionZoom() {
 // Sections are pulled up via negative margin so
 // each one visually slides over the previous one.
 // Combined with a subtle translateY for depth.
+// #blob-section is excluded — it manages its own
+// positioning via CSS sticky + initBlobScroll.
 // ─────────────────────────────────────────────
 function initSectionOverlap() {
-  const sections = gsap.utils.toArray<HTMLElement>('[data-zoom]');
+  const sections = gsap.utils.toArray<HTMLElement>('[data-zoom]:not(#blob-section)');
 
   sections.forEach((section, i) => {
     // skip first section — nothing to overlap into
@@ -206,6 +208,42 @@ function initResizeHandler() {
 }
 
 // ─────────────────────────────────────────────
+// 5. BLOB HERO SCROLL
+// The blob sits between hero (z-10) and the next
+// section (z-21+). CSS sticky keeps it in the
+// viewport as hero scrolls away. GSAP handles the
+// entrance scale + opacity tied to scroll.
+// ─────────────────────────────────────────────
+function initBlobScroll() {
+  const blob = document.querySelector<HTMLElement>('#blob-section');
+  const hero = document.querySelector<HTMLElement>('[data-zoom="in"]');
+  if (!blob || !hero) return;
+
+  // NOTE: do NOT set willChange on a sticky element — it creates a new
+  // containing block and breaks position:sticky in all browsers.
+
+  // Entrance: animate as the hero section scrolls out.
+  // Triggering on the hero (not the blob) avoids the immediate-fire problem
+  // that occurs because the blob's top is already above the viewport bottom
+  // at page load (due to -mt-[55vh]).
+  gsap.fromTo(blob,
+    { scale: 0.86, opacity: 0 },
+    {
+      scale: 1,
+      opacity: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: hero,
+        start: 'center top',  // hero's midpoint reaches viewport top
+        end: 'bottom top',    // hero fully exits
+        scrub: 1.8,
+        invalidateOnRefresh: true,
+      }
+    }
+  );
+}
+
+// ─────────────────────────────────────────────
 // MAIN INIT — call this once on mount
 // ─────────────────────────────────────────────
 export function initScrollAnimations() {
@@ -216,6 +254,7 @@ export function initScrollAnimations() {
   initSectionOverlap();
   initVerticalParallax();
   initHorizontalParallax();
+  initBlobScroll();
   initResizeHandler();
 
   // Final refresh after all triggers registered
@@ -227,7 +266,7 @@ export function initScrollAnimations() {
 // ─────────────────────────────────────────────
 export function cleanupScrollAnimations() {
   ScrollTrigger.getAll().forEach(t => t.kill());
-  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right', {
+  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section', {
     clearProps: 'all'
   });
 }

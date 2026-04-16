@@ -31,7 +31,7 @@ export default function Home() {
       <section data-zoom="in" className="bg-[#E8DCC8] text-[#1A1612] relative z-10">
         <div className="parallax-bg bg-[#E8DCC8]"></div>
         <div className="section-inner relative z-10 pt-32 pb-0 flex flex-col min-h-screen">
-          
+
           {/* Main Wordmark */}
           <div className="flex-grow flex flex-col justify-center items-center px-6 md:px-12 mt-12 mb-8">
             <h1 className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center">
@@ -74,8 +74,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3D BLOB SECTION */}
-      <section data-zoom="neutral" className="relative z-0 -mt-[6vh] hidden md:block">
+      {/* 3D BLOB SECTION — sticky so it floats over the cream hero as you scroll.
+          z-[15] sits between hero (z-10) and the next section (z-21+) so the
+          following sections naturally slide over it when they scroll into view. */}
+      <section
+        id="blob-section"
+        data-zoom="neutral"
+        className="sticky top-0 z-[15] -mt-[55vh] h-screen hidden md:block pointer-events-none"
+      >
         <HeroBlob />
       </section>
 
@@ -94,8 +100,8 @@ export default function Home() {
           </div>
           <div className="p-12 md:p-24 flex items-center from-right">
             <p className="text-lg md:text-xl leading-relaxed max-w-lg">
-              Vampire Sex is an underground music project at the intersection 
-              of rap, dark electronic, and raw streetwear culture. 
+              Vampire Sex is an underground music project at the intersection
+              of rap, dark electronic, and raw streetwear culture.
               <br/><br/>
               Limited drops. No restock. No compromise.
             </p>
@@ -130,12 +136,12 @@ export default function Home() {
         <div className="parallax-bg bg-[#0A0A0A]"></div>
         <div className="section-inner relative z-10 max-w-[1600px] mx-auto">
           <h2 className="font-sans text-6xl md:text-8xl mb-12 from-left tracking-tighter">CRIMSON COLLECTION</h2>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-[0.5px] bg-[#1A1612] border-[0.5px] border-[#1A1612]">
             {/* Card 1 (2-col span) */}
             <div className="md:col-span-2 bg-[#E8DCC8] text-[#1A1612] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-left">
               <div className="aspect-[4/3] relative mb-8 bg-[#0A0A0A]/5">
-                <Image src="/images/vs_urban_tees_1776346145677.png" alt="Crimson Relic Tee" fill className="object-cover mix-blend-multiply" />
+                <Image src="/images/vs_urban_tees_1776346145677.png" alt="Crimson Relic Tee" fill className="object-contain object-center mix-blend-multiply" />
               </div>
               <div className="flex justify-between items-end">
                 <div>
@@ -149,7 +155,7 @@ export default function Home() {
             {/* Card 2 */}
             <div className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-right">
               <div className="aspect-square relative mb-8 bg-[#1A1612]">
-                <Image src="/images/vs_urban_hoodies_1776346269547.png" alt="Void Covenant Hoodie" fill className="object-cover opacity-80" />
+                <Image src="/images/vs_urban_hoodies_1776346269547.png" alt="Void Covenant Hoodie" fill className="object-contain object-center opacity-80" />
               </div>
               <div className="flex justify-between items-end">
                 <div>
@@ -164,7 +170,7 @@ export default function Home() {
             <div className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-left">
               <div className="absolute top-4 right-4 bg-[#4A7C3F] text-[#F2EDE4] text-xs px-2 py-1 z-10">LOW STOCK</div>
               <div className="aspect-square relative mb-8 bg-[#1A1612]">
-                <Image src="/images/vs_studio_caps_1776346579559.png" alt="Nocturne Crown Snapback" fill className="object-cover opacity-80" />
+                <Image src="/images/vs_studio_caps_1776346579559.png" alt="Nocturne Crown Snapback" fill className="object-contain object-center opacity-80" />
               </div>
               <div className="flex justify-between items-end">
                 <div>
@@ -177,8 +183,8 @@ export default function Home() {
 
             {/* Card 4 */}
             <div className="md:col-span-2 bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-right">
-              <div className="aspect-[2/1] relative mb-8 bg-[#1A1612]">
-                <Image src="/images/vs_studio_jackets_1776346376867.png" alt="Parish Cloak Jacket" fill className="object-cover opacity-80" />
+              <div className="aspect-[3/2] relative mb-8 bg-[#1A1612]">
+                <Image src="/images/vs_studio_jackets_1776346376867.png" alt="Parish Cloak Jacket" fill className="object-contain object-center opacity-80" />
               </div>
               <div className="flex justify-between items-end">
                 <div>
@@ -196,11 +202,11 @@ export default function Home() {
       <section data-zoom="in" className="bg-[#1A1612] text-[#F2EDE4] border-y-[1.5px] border-[#4A7C3F] relative z-40 overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 max-w-[1600px] mx-auto min-h-[400px]">
           <div className="md:col-span-6 lg:col-span-5 relative h-[400px] md:h-auto border-b-[1.5px] md:border-b-0 md:border-r-[1.5px] border-[#4A7C3F] overflow-hidden group">
-            <Image 
-              src="/images/vs_hex_venom_usb_1776351651692.png" 
-              alt="Hex Venom USB Concept" 
-              fill 
-              className="object-cover grayscale hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100" 
+            <Image
+              src="/images/vs_hex_venom_usb_1776351651692.png"
+              alt="Hex Venom USB Concept"
+              fill
+              className="object-cover grayscale hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1A1612] to-transparent opacity-60"></div>
           </div>
@@ -234,13 +240,13 @@ export default function Home() {
       <section data-zoom="neutral" className="bg-[#0A0A0A] text-[#F2EDE4] py-24 px-6 md:px-12 relative z-50 overflow-hidden">
         <div className="max-w-[1600px] mx-auto from-bottom">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 relative z-10">
-            
+
             {/* Left Column: EPK & Media Player */}
             <div className="space-y-12">
               <div>
                 <h2 className="font-sans text-6xl tracking-tighter mb-6">ELECTRONIC PRESS KIT</h2>
-                <a 
-                  href="/epk.pdf" 
+                <a
+                  href="/epk.pdf"
                   download
                   className="inline-flex items-center gap-4 bg-[#E8DCC8] text-[#1A1612] px-8 py-4 font-sans text-2xl tracking-wide hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-colors"
                 >
@@ -252,7 +258,7 @@ export default function Home() {
                   DOWNLOAD EPK
                 </a>
               </div>
-              
+
               <MediaPlayer />
             </div>
 
@@ -262,7 +268,7 @@ export default function Home() {
                 <div className="flex justify-between items-end mb-6">
                   <h2 className="font-sans text-5xl tracking-tighter">BOOK VAMPIRE SEX</h2>
                 </div>
-                <button 
+                <button
                   onClick={() => setIsOfferModalOpen(true)}
                   className="w-full text-left bg-[#1A1612] text-[#F2EDE4] border-[1.5px] border-[#4A7C3F] p-8 flex justify-between items-center group hover:bg-[#4A7C3F] transition-colors"
                 >
@@ -280,14 +286,14 @@ export default function Home() {
                 <StatCounter end={31.6} suffix="K" label="Total Shazams" />
                 <StatCounter end={9.9} suffix="M" label="Total Video Views" />
               </div>
-              
+
             </div>
-            
+
           </div>
-          
+
           {/* VAMPIRE SEX EDITORIAL SHOT */}
-          <div className="mt-24 w-full aspect-[21/9] relative bg-[#1A1612] border-[1.5px] border-[#4A7C3F] overflow-hidden group">
-            <Image src="/images/vs_studio_layered_1776346661986.png" alt="Vampire Sex Models" fill className="object-cover opacity-80 mix-blend-plus-lighter grayscale group-hover:grayscale-0 transition-all duration-1000 scale-105 group-hover:scale-100" />
+          <div className="mt-24 w-full aspect-[16/9] relative bg-[#1A1612] border-[1.5px] border-[#4A7C3F] overflow-hidden group">
+            <Image src="/images/vs_studio_layered_1776346661986.png" alt="Vampire Sex Models" fill className="object-contain object-center opacity-80 mix-blend-plus-lighter grayscale group-hover:grayscale-0 transition-all duration-1000 scale-105 group-hover:scale-100 p-8" />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <span className="font-sans text-[10vw] tracking-tighter text-[#1A1612] mix-blend-color-burn">VAMPIRE SEX</span>
             </div>
@@ -296,19 +302,113 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION 7 — FOOTER */}
-      <section data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] py-12 px-6 md:px-12 relative z-50">
-        <footer className="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
-          <div className="font-sans text-4xl tracking-tighter">
-            VAMPIRE SEX
+      {/* SECTION 7 — BLOODLINE REGISTRY */}
+      <section data-zoom="neutral" className="bg-[#0A0A0A] text-[#F2EDE4] py-36 px-6 md:px-12 relative z-50 overflow-hidden border-t-[1.5px] border-[#1A1612]">
+        {/* Ghost wordmark background */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
+          <span className="font-sans text-[24vw] leading-none tracking-tighter text-[#1A1612] whitespace-nowrap">BLOODLINE</span>
+        </div>
+
+        <div className="relative z-10 max-w-[1600px] mx-auto flex flex-col items-center text-center gap-8">
+          <div className="flex items-center gap-3">
+            <div className="w-1.5 h-1.5 rounded-full bg-[#4A7C3F] animate-pulse"></div>
+            <span className="text-[10px] tracking-[0.4em] text-[#4A7C3F] uppercase">Registry Open — 88 Spots Remaining</span>
           </div>
-          <div className="flex gap-8 text-sm">
-            <a href="https://instagram.com/vampiresexworldwide" className="hover:text-[#4A7C3F] transition-colors">INSTAGRAM</a>
-            <a href="https://open.spotify.com/artist/2qP2zz3K0jWe9OP7v7KLVV" className="hover:text-[#4A7C3F] transition-colors">SPOTIFY</a>
-            <a href="mailto:vampiresexworldwide@gmail.com" className="hover:text-[#4A7C3F] transition-colors">CONTACT</a>
+
+          <h2 className="font-sans text-[10vw] leading-none tracking-tighter from-left">
+            JOIN THE<br />BLOODLINE
+          </h2>
+
+          <p className="text-xs tracking-[0.2em] opacity-50 max-w-xs uppercase from-right">
+            First access. Exclusive unreleased.<br />No restock. No exceptions.
+          </p>
+
+          <form
+            className="flex flex-col sm:flex-row gap-0 w-full max-w-lg from-left mt-2"
+            onSubmit={(e) => e.preventDefault()}
+          >
+            <input
+              type="email"
+              placeholder="YOUR EMAIL ADDRESS"
+              className="flex-1 bg-transparent border-[1.5px] border-[#4A7C3F] sm:border-r-0 p-4 text-[#F2EDE4] text-xs tracking-widest placeholder:opacity-30 focus:outline-none focus:border-[#E8DCC8] transition-colors"
+            />
+            <button
+              type="submit"
+              className="bg-[#4A7C3F] text-[#F2EDE4] px-8 py-4 font-sans text-xs tracking-[0.25em] uppercase hover:bg-[#E8DCC8] hover:text-[#1A1612] transition-all duration-300 border-[1.5px] border-[#4A7C3F] whitespace-nowrap"
+            >
+              SECURE ACCESS
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3 text-[10px] tracking-widest mt-2">
+            <span className="font-mono text-[#4A7C3F]">412</span>
+            <span className="opacity-30">/ 500 MEMBERS REGISTERED</span>
           </div>
-          <div className="text-xs opacity-60">
-            © VAMPIRE SEX 2026 — ALL RIGHTS RESERVED
+        </div>
+      </section>
+
+      {/* SECTION 8 — STREAMING PLATFORMS STRIP */}
+      <section data-zoom="neutral" className="bg-[#1A1612] text-[#F2EDE4] py-6 px-6 md:px-12 relative z-50 border-y-[1.5px] border-[#4A7C3F]/20">
+        <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <span className="text-[9px] tracking-[0.35em] opacity-30 uppercase shrink-0">Stream Everywhere</span>
+          <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10 text-[10px] tracking-[0.25em]">
+            <a href="https://open.spotify.com/artist/2qP2zz3K0jWe9OP7v7KLVV" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">SPOTIFY</a>
+            <span className="opacity-15">·</span>
+            <a href="#" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">TRAXSOURCE</a>
+            <span className="opacity-15">·</span>
+            <a href="#" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">BEATPORT</a>
+            <span className="opacity-15">·</span>
+            <a href="#" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">APPLE MUSIC</a>
+            <span className="opacity-15">·</span>
+            <a href="#" className="opacity-50 hover:opacity-100 hover:text-[#4A7C3F] transition-all">SOUNDCLOUD</a>
+          </div>
+          <span className="text-[9px] tracking-[0.25em] opacity-20 font-mono shrink-0 uppercase">Sex Sells Rec.</span>
+        </div>
+      </section>
+
+      {/* SECTION 9 — FOOTER */}
+      <section data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] pt-20 pb-12 px-6 md:px-12 relative z-50 overflow-hidden">
+        <footer className="max-w-[1600px] mx-auto">
+
+          {/* Massive closing wordmark */}
+          <div className="overflow-hidden mb-16 from-left">
+            <h2 className="font-sans text-[16vw] leading-[0.85] tracking-tighter text-[#1A1612]">
+              VAMPIRE<br />SEX
+            </h2>
+          </div>
+
+          {/* Info grid */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 border-t-[1.5px] border-[#1A1612] pt-12 mb-12">
+            <div className="space-y-3">
+              <p className="text-[9px] tracking-[0.3em] opacity-40 uppercase">Label</p>
+              <p className="text-sm tracking-wider">Sex Sells Records</p>
+            </div>
+            <div className="space-y-3">
+              <p className="text-[9px] tracking-[0.3em] opacity-40 uppercase">Based In</p>
+              <p className="text-sm tracking-wider">Miami, FL</p>
+            </div>
+            <div className="space-y-3">
+              <p className="text-[9px] tracking-[0.3em] opacity-40 uppercase">Bookings</p>
+              <a
+                href="mailto:vampiresexworldwide@gmail.com"
+                className="text-sm tracking-wider hover:text-[#4A7C3F] transition-colors block"
+              >
+                vampiresexworldwide<br />@gmail.com
+              </a>
+            </div>
+            <div className="space-y-3">
+              <p className="text-[9px] tracking-[0.3em] opacity-40 uppercase">Follow</p>
+              <div className="flex flex-col gap-1">
+                <a href="https://instagram.com/vampiresexworldwide" className="text-sm tracking-wider hover:text-[#4A7C3F] transition-colors">Instagram</a>
+                <a href="https://open.spotify.com/artist/2qP2zz3K0jWe9OP7v7KLVV" className="text-sm tracking-wider hover:text-[#4A7C3F] transition-colors">Spotify</a>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="border-t-[1.5px] border-[#1A1612]/20 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <span className="text-[9px] tracking-[0.3em] opacity-40 uppercase">© Vampire Sex 2026 — All Rights Reserved</span>
+            <span className="text-[9px] tracking-[0.3em] opacity-30 font-mono uppercase">Drop 001 — Bloodline Collection</span>
           </div>
         </footer>
       </section>
@@ -317,7 +417,7 @@ export default function Home() {
       {isOfferModalOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#0A0A0A]/90 backdrop-blur-sm">
           <div className="bg-[#1A1612] border-[1.5px] border-[#4A7C3F] w-full max-w-2xl relative shadow-2xl">
-            <button 
+            <button
               onClick={() => setIsOfferModalOpen(false)}
               className="absolute top-6 right-6 text-[#F2EDE4] hover:text-[#4A7C3F] transition-colors z-10"
             >

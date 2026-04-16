@@ -65,7 +65,7 @@ function BlobMesh() {
     <mesh ref={meshRef} geometry={geometry}>
       <MeshTransmissionMaterial
         ref={materialRef}
-        background={new THREE.Color('#0A0A0A')}
+        background={new THREE.Color('#E8DCC8')}
         transmission={1}
         roughness={0}
         thickness={1.5}
@@ -86,8 +86,8 @@ function BlobMesh() {
 
 export default function HeroBlob() {
   return (
-    <div className="w-full h-[60vh] md:h-[80vh] bg-[#0A0A0A] relative overflow-hidden">
-      <Canvas camera={{ position: [0, 0, 5], fov: 45 }}>
+    <div className="w-full h-full relative overflow-visible pointer-events-none">
+      <Canvas camera={{ position: [0, 0, 5], fov: 45 }} style={{ background: 'transparent' }} gl={{ alpha: true }}>
         <ambientLight intensity={0.5} />
         <directionalLight position={[10, 10, 5]} intensity={1.5} color="#4A7C3F" />
         <directionalLight position={[-10, -10, -5]} intensity={1} color="#8B1A1A" />
