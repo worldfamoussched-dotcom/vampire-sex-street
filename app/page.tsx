@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import Navbar from '@/components/Navbar';
 import { StatCounter } from '@/components/StatCounter';
 import { MediaPlayer } from '@/components/MediaPlayer';
+import Slideshow from '@/components/Slideshow';
 
 export default function Home() {
   useScrollAnimations();
@@ -112,10 +113,10 @@ export default function Home() {
       </section>
 
       {/* SECTION 3 — MARQUEE TICKER */}
-      <section data-zoom="neutral" className="bg-[#1A1612] text-[#F2EDE4] py-4 overflow-hidden border-b-[1.5px] border-[#4A7C3F] relative z-20">
+      <section data-zoom="neutral" data-compact className="bg-[#1A1612] text-[#F2EDE4] py-4 overflow-hidden border-b-[1.5px] border-[#4A7C3F] relative z-20">
         <div className="flex whitespace-nowrap animate-[marquee_20s_linear_infinite]">
           {[...Array(4)].map((_, i) => (
-            <div key={i} className="flex items-center font-sans text-4xl tracking-wide">
+            <div key={i} className="flex items-center font-sans text-xl sm:text-3xl md:text-4xl tracking-wide">
               <span className="mx-6">VAMPIRE SEX</span>
               <span className="text-[#4A7C3F]">✦</span>
               <span className="mx-6">CRIMSON BLOODLINE</span>
@@ -271,6 +272,7 @@ export default function Home() {
                   <h2 className="font-sans text-5xl tracking-tighter">BOOK VAMPIRE SEX</h2>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsOfferModalOpen(true)}
                   className="w-full text-left bg-[#1A1612] text-[#F2EDE4] border-[1.5px] border-[#4A7C3F] p-8 flex justify-between items-center group hover:bg-[#4A7C3F] transition-colors"
                 >
@@ -293,13 +295,10 @@ export default function Home() {
 
           </div>
 
-          {/* VAMPIRE SEX EDITORIAL SHOT */}
-          <div className="mt-24 w-full aspect-[16/9] relative bg-[#1A1612] border-[1.5px] border-[#4A7C3F] overflow-hidden group">
-            <Image src="/images/vs_studio_layered_1776346661986.png" alt="Vampire Sex Models" fill className="object-contain object-center opacity-80 mix-blend-plus-lighter grayscale group-hover:grayscale-0 transition-all duration-1000 scale-105 group-hover:scale-100 p-8" />
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span className="font-sans text-[10vw] tracking-tighter text-[#1A1612] mix-blend-color-burn">VAMPIRE SEX</span>
-            </div>
-            <div className="absolute bottom-6 right-6 border border-[#4A7C3F] text-[#E8DCC8] px-3 py-1 text-xs">AESTHETIC NO.1</div>
+          {/* VAMPIRE SEX PHOTO SLIDESHOW */}
+          <div className="mt-24 w-full aspect-[16/9] relative bg-[#1A1612] border-[1.5px] border-[#4A7C3F] overflow-hidden">
+            <Slideshow />
+            <div className="absolute bottom-6 right-6 border border-[#4A7C3F] text-[#E8DCC8] px-3 py-1 text-xs pointer-events-none z-10">AESTHETIC NO.1</div>
           </div>
         </div>
       </section>
@@ -362,7 +361,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 8 — STREAMING PLATFORMS STRIP */}
-      <section data-zoom="neutral" className="bg-[#1A1612] text-[#F2EDE4] py-6 px-6 md:px-12 relative z-50 border-y-[1.5px] border-[#4A7C3F]/20">
+      <section data-zoom="neutral" data-compact className="bg-[#1A1612] text-[#F2EDE4] py-6 px-6 md:px-12 relative z-50 border-y-[1.5px] border-[#4A7C3F]/20">
         <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="text-[9px] tracking-[0.35em] opacity-30 uppercase shrink-0">Stream Everywhere</span>
           <div className="flex flex-wrap items-center justify-center gap-6 md:gap-10 text-[10px] tracking-[0.25em]">
@@ -381,7 +380,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 9 — FOOTER */}
-      <section data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] pt-20 pb-12 px-6 md:px-12 relative z-50 overflow-hidden">
+      <section data-zoom="neutral" data-compact className="bg-[#E8DCC8] text-[#1A1612] pt-20 pb-12 px-6 md:px-12 relative z-50 overflow-hidden">
         <footer className="max-w-[1600px] mx-auto">
 
           {/* Massive closing wordmark */}
@@ -432,10 +431,12 @@ export default function Home() {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#0A0A0A]/90 backdrop-blur-sm">
           <div className="bg-[#1A1612] border-[1.5px] border-[#4A7C3F] w-full max-w-2xl relative shadow-2xl">
             <button
+              type="button"
+              aria-label="Close"
               onClick={() => setIsOfferModalOpen(false)}
               className="absolute top-6 right-6 text-[#F2EDE4] hover:text-[#4A7C3F] transition-colors z-10"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <line x1="18" y1="6" x2="6" y2="18"></line>
                 <line x1="6" y1="6" x2="18" y2="18"></line>
               </svg>

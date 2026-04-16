@@ -6,6 +6,64 @@
 }
 
 /* ─────────────────────────────────────────────
+   ANIMATED PAGE BORDER GLOW
+   A conic gradient rotates around the fixed frame.
+   @property enables smooth angular interpolation
+   — without it the animation snaps instead of spins.
+   ───────────────────────────────────────────── */
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.border-glow {
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 0%,
+    transparent 35%,
+    #2d5c2580 46%,
+    #4A7C3F   50%,
+    #6ec960cc 50%,
+    #4A7C3F   54%,
+    #2d5c2580 56%,
+    transparent 65%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: border-spin 5s linear infinite;
+}
+
+@keyframes border-spin {
+  to { --border-angle: 360deg; }
+}
+
+/* ─────────────────────────────────────────────
+   VS LOGO GLOW PULSE
+   Opacity-only animation on a blurred sibling div
+   so it runs on the compositor (no paint/layout).
+   ───────────────────────────────────────────── */
+.vs-glow-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #4A7C3F 0%, transparent 70%);
+  filter: blur(8px);
+  animation: vs-glow 3s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes vs-glow {
+  0%, 100% { opacity: 0.2; }
+  50%       { opacity: 0.7; }
+}
+
+/* ─────────────────────────────────────────────
    BASE — prevent overflow bleed from scale/translate
    ───────────────────────────────────────────── */
 html {
@@ -29,6 +87,11 @@ html {
   transform-origin: center center;
   /* GPU layer hint — GSAP also sets will-change via JS */
   will-change: transform;
+}
+
+/* Compact sections (marquee, strips, footer) don't need full viewport height */
+[data-compact] {
+  min-height: unset !important;
 }
 
 /* ─────────────────────────────────────────────
