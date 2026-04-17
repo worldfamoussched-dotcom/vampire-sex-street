@@ -88,27 +88,67 @@ export default function Home() {
         <HeroBlob />
       </section>
 
-      {/* SECTION 2 — ABOUT / DESCRIPTOR */}
-      <section data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] border-y-[1.5px] border-[#1A1612] relative z-20">
+      {/* SECTION 2 — ABOUT / 4-QUADRANT GRID */}
+      <section id="about-section" data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] border-y-[1.5px] border-[#1A1612] relative z-20 overflow-hidden">
+
+        {/* Vertical dividing line — md only, draws top→bottom */}
+        <div className="hidden md:block absolute top-0 bottom-0 w-[1.5px] bg-[#1A1612]" style={{ left: 'calc(50% - 0.75px)' }}>
+          <div id="about-vline" className="w-full h-full bg-[#1A1612]" />
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="p-12 md:p-24 border-b-[1.5px] md:border-b-0 md:border-r-[1.5px] border-[#1A1612] flex items-center justify-center from-left">
-            {/* Abstract geometric line drawing */}
-            <div className="relative w-48 h-48">
+
+          {/* Q1 — Symbol + origin */}
+          <div className="about-quad p-12 md:p-24 flex flex-col items-center justify-center gap-8 min-h-[320px] md:min-h-[380px]">
+            <div className="relative w-44 h-44">
               <div className="absolute inset-0 rounded-full border-[1.5px] border-[#1A1612]"></div>
               <div className="absolute inset-0 rounded-[100%] border-[1.5px] border-[#1A1612] scale-y-50"></div>
               <div className="absolute inset-0 rounded-[100%] border-[1.5px] border-[#1A1612] scale-x-50"></div>
               <div className="absolute top-1/2 left-0 right-0 h-[1.5px] bg-[#1A1612] -translate-y-1/2"></div>
               <div className="absolute left-1/2 top-0 bottom-0 w-[1.5px] bg-[#1A1612] -translate-x-1/2"></div>
             </div>
+            <span className="text-[9px] tracking-[0.35em] opacity-40 uppercase">Miami, FL · Est. 2019</span>
           </div>
-          <div className="p-12 md:p-24 flex items-center from-right">
+
+          {/* Q2 — Primary description */}
+          <div className="about-quad p-12 md:p-24 flex items-center min-h-[320px] md:min-h-[380px]">
             <p className="text-lg md:text-xl leading-relaxed max-w-lg">
               Vampire Sex is an underground music project at the intersection
               of rap, dark electronic, and raw streetwear culture.
-              <br/><br/>
+              <br /><br />
               Limited drops. No restock. No compromise.
             </p>
           </div>
+
+          {/* Horizontal dividing line — draws left→right, spans both columns */}
+          <div className="md:col-span-2 h-[1.5px] overflow-hidden">
+            <div id="about-hline" className="w-full h-full bg-[#1A1612]" />
+          </div>
+
+          {/* Q3 — What we are */}
+          <div className="about-quad p-12 md:p-24 flex items-center min-h-[280px] md:min-h-[340px]">
+            <div className="space-y-5 max-w-md">
+              <p className="text-[9px] tracking-[0.35em] opacity-40 uppercase">What we are</p>
+              <p className="text-base leading-relaxed">
+                A two-piece built on tension — between melody and noise,
+                visibility and underground. Not a brand. Not a moment.
+                A frequency that only certain rooms can hold.
+              </p>
+            </div>
+          </div>
+
+          {/* Q4 — The ethos */}
+          <div className="about-quad p-12 md:p-24 flex items-center min-h-[280px] md:min-h-[340px]">
+            <div className="space-y-5 max-w-md">
+              <p className="text-[9px] tracking-[0.35em] opacity-40 uppercase">The ethos</p>
+              <p className="text-base leading-relaxed">
+                We don&apos;t make music for playlists. We make it for the rooms
+                where the lights never come on. The ones who find it —
+                find it for a reason.
+              </p>
+            </div>
+          </div>
+
         </div>
       </section>
 

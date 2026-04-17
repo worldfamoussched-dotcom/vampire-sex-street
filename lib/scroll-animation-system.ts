@@ -208,7 +208,46 @@ function initResizeHandler() {
 }
 
 // ─────────────────────────────────────────────
-// 5. BLOB PARALLAX JOURNEY
+// 5. ABOUT SECTION — CROSS DIVIDERS + QUAD REVEAL
+// Lines draw in (scaleY / scaleX), then each
+// quadrant fades up. All scrubbed to scroll.
+// ─────────────────────────────────────────────
+function initAboutSection() {
+  const section = document.querySelector<HTMLElement>('#about-section');
+  if (!section) return;
+
+  const vline = section.querySelector<HTMLElement>('#about-vline');
+  const hline = section.querySelector<HTMLElement>('#about-hline');
+  const quads = gsap.utils.toArray<HTMLElement>('.about-quad');
+  if (!hline || quads.length === 0) return;
+
+  // Initial states — set before any scroll fires
+  if (vline) gsap.set(vline, { scaleY: 0, transformOrigin: 'top center' });
+  gsap.set(hline,  { scaleX: 0, transformOrigin: 'left center' });
+  gsap.set(quads,  { opacity: 0, y: 28 });
+
+  const stConfig: ScrollTrigger.Vars = {
+    trigger: section,
+    start: 'top 72%',
+    end:   'top 5%',
+    scrub: 1.2,
+    invalidateOnRefresh: true,
+  };
+
+  const tl = gsap.timeline({ scrollTrigger: stConfig });
+
+  // Lines draw first
+  if (vline) tl.to(vline, { scaleY: 1, ease: 'none', duration: 2 }, 0);
+  tl.to(hline, { scaleX: 1, ease: 'none', duration: 2 }, 0.4);
+
+  // Quads fade in staggered after lines start drawing
+  quads.forEach((q, i) => {
+    tl.to(q, { opacity: 1, y: 0, ease: 'none', duration: 1.2 }, 0.6 + i * 0.45);
+  });
+}
+
+// ─────────────────────────────────────────────
+// 6. BLOB PARALLAX JOURNEY
 // Blob is position:fixed so GSAP can drive it
 // through the full scroll range independently of
 // document flow. Journey: fade in over the hero →
@@ -256,6 +295,7 @@ export function initScrollAnimations() {
   initSectionOverlap();
   initVerticalParallax();
   initHorizontalParallax();
+  initAboutSection();
   initBlobScroll();
   initResizeHandler();
 
@@ -268,7 +308,7 @@ export function initScrollAnimations() {
 // ─────────────────────────────────────────────
 export function cleanupScrollAnimations() {
   ScrollTrigger.getAll().forEach(t => t.kill());
-  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section', {
+  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section, #about-vline, #about-hline, .about-quad', {
     clearProps: 'all'
   });
 }
