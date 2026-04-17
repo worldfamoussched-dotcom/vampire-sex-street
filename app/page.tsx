@@ -7,7 +7,6 @@ import { useMemo, useState } from 'react';
 import Navbar from '@/components/Navbar';
 import { StatCounter } from '@/components/StatCounter';
 import { MediaPlayer } from '@/components/MediaPlayer';
-import Slideshow from '@/components/Slideshow';
 
 export default function Home() {
   useScrollAnimations();
@@ -296,10 +295,21 @@ export default function Home() {
 
           </div>
 
-          {/* VAMPIRE SEX PHOTO SLIDESHOW */}
-          <div className="mt-24 w-full aspect-[16/9] relative bg-[#1A1612] border-[1.5px] border-[#4A7C3F] overflow-hidden">
-            <Slideshow />
-            <div className="absolute bottom-6 right-6 border border-[#4A7C3F] text-[#E8DCC8] px-3 py-1 text-xs pointer-events-none z-10">AESTHETIC NO.1</div>
+          {/* EDITORIAL TYPE BLOCK */}
+          <div className="mt-24 w-full border-[1.5px] border-[#4A7C3F] overflow-hidden bg-[#0A0A0A] flex flex-col justify-between px-8 md:px-16 py-12 md:py-16 gap-8">
+            <div className="flex justify-between items-start">
+              <span className="text-[9px] tracking-[0.35em] text-[#4A7C3F] uppercase">Underground Music & Streetwear</span>
+              <span className="text-[9px] tracking-[0.25em] text-[#F2EDE4]/30 font-mono uppercase">Miami, FL</span>
+            </div>
+            <h2 className="font-sans text-[13vw] md:text-[10vw] leading-[0.82] tracking-tighter text-[#F2EDE4] from-left">
+              VAMPIRE<br />SEX
+            </h2>
+            <div className="flex flex-col sm:flex-row justify-between items-end gap-4 border-t-[1.5px] border-[#4A7C3F]/20 pt-6">
+              <p className="text-sm tracking-widest text-[#F2EDE4]/50 max-w-xs leading-relaxed uppercase">
+                2.71M Streams · 44 Charts · 300 DJ Supports · ADE 2025
+              </p>
+              <span className="border border-[#4A7C3F] text-[#E8DCC8] px-3 py-1 text-[9px] tracking-widest uppercase whitespace-nowrap">Aesthetic No.1</span>
+            </div>
           </div>
         </div>
       </section>
