@@ -247,7 +247,73 @@ function initAboutSection() {
 }
 
 // ─────────────────────────────────────────────
-// 6. BLOB PARALLAX JOURNEY
+// 6. CRIMSON COLLECTION — HEADER PARALLAX + CARD ANIMATIONS
+//
+// Header: subtle yPercent parallax scrubbed to scroll.
+// Cards: diagonal zoom pairs — top-left/bottom-right zoom IN,
+//        top-right/bottom-left zoom OUT. Both fade + scale
+//        triggered once on enter, expo.out for silky feel.
+// ─────────────────────────────────────────────
+function initProductCards() {
+  // Header scroll parallax (element lives in a React component)
+  const header = document.querySelector<HTMLElement>('[data-crimson-header]');
+  if (header) {
+    gsap.to(header, {
+      yPercent: -14,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: header,
+        start: 'top bottom',
+        end: 'bottom top',
+        scrub: 1.5,
+        invalidateOnRefresh: true,
+      },
+    });
+  }
+
+  // Diagonal zoom-in pair: top-left + bottom-right
+  (['#product-tl', '#product-br'] as const).forEach(sel => {
+    const el = document.querySelector<HTMLElement>(sel);
+    if (!el) return;
+    gsap.fromTo(el,
+      { scale: 0.86, opacity: 0 },
+      {
+        scale: 1, opacity: 1,
+        duration: 1.15,
+        ease: 'expo.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 88%',
+          once: true,
+          invalidateOnRefresh: true,
+        },
+      },
+    );
+  });
+
+  // Diagonal zoom-out pair: top-right + bottom-left
+  (['#product-tr', '#product-bl'] as const).forEach(sel => {
+    const el = document.querySelector<HTMLElement>(sel);
+    if (!el) return;
+    gsap.fromTo(el,
+      { scale: 1.14, opacity: 0 },
+      {
+        scale: 1, opacity: 1,
+        duration: 1.15,
+        ease: 'expo.out',
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 88%',
+          once: true,
+          invalidateOnRefresh: true,
+        },
+      },
+    );
+  });
+}
+
+// ─────────────────────────────────────────────
+// 7. BLOB PARALLAX JOURNEY
 // Blob is position:fixed so GSAP can drive it
 // through the full scroll range independently of
 // document flow. Journey: fade in over the hero →
@@ -296,6 +362,7 @@ export function initScrollAnimations() {
   initVerticalParallax();
   initHorizontalParallax();
   initAboutSection();
+  initProductCards();
   initBlobScroll();
   initResizeHandler();
 
@@ -308,7 +375,7 @@ export function initScrollAnimations() {
 // ─────────────────────────────────────────────
 export function cleanupScrollAnimations() {
   ScrollTrigger.getAll().forEach(t => t.kill());
-  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section, #about-vline, #about-hline, .about-quad', {
+  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section, #about-vline, #about-hline, .about-quad, .product-card, [data-crimson-header]', {
     clearProps: 'all'
   });
 }

@@ -4,6 +4,7 @@ import { useScrollAnimations } from '@/hooks/useScrollAnimations';
 import HeroBlob from '@/components/HeroBlob';
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
+import CrimsonHeader from '@/components/CrimsonHeader';
 import Navbar from '@/components/Navbar';
 import { StatCounter } from '@/components/StatCounter';
 import { MediaPlayer } from '@/components/MediaPlayer';
@@ -179,11 +180,11 @@ export default function Home() {
       <section data-zoom="out" className="bg-[#0A0A0A] text-[#F2EDE4] py-24 px-6 md:px-12 relative z-30">
         <div className="parallax-bg bg-[#0A0A0A]"></div>
         <div className="section-inner relative z-10 max-w-[1600px] mx-auto">
-          <h2 className="font-sans text-6xl md:text-8xl mb-12 from-left tracking-tighter">CRIMSON COLLECTION</h2>
+          <CrimsonHeader />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-[0.5px] bg-[#1A1612] border-[0.5px] border-[#1A1612]">
-            {/* Card 1 (2-col span) */}
-            <div className="md:col-span-2 bg-[#E8DCC8] text-[#1A1612] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-left">
+            {/* Card 1 — top-left (2-col): zoom IN */}
+            <div id="product-tl" className="md:col-span-2 bg-[#E8DCC8] text-[#1A1612] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative product-card">
               <div className="aspect-[4/3] relative mb-8 bg-[#0A0A0A]/5">
                 <Image src="/images/vs_urban_tees_1776346145677.png" alt="Crimson Relic Tee" fill className="object-contain object-center mix-blend-multiply" />
               </div>
@@ -196,8 +197,8 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Card 2 */}
-            <div className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-right">
+            {/* Card 2 — top-right: zoom OUT */}
+            <div id="product-tr" className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative product-card">
               <div className="aspect-square relative mb-8 bg-[#1A1612]">
                 <Image src="/images/vs_urban_hoodies_1776346269547.png" alt="Void Covenant Hoodie" fill className="object-contain object-center opacity-80" />
               </div>
@@ -210,8 +211,8 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Card 3 */}
-            <div className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-left">
+            {/* Card 3 — bottom-left: zoom OUT */}
+            <div id="product-bl" className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative product-card">
               <div className="absolute top-4 right-4 bg-[#4A7C3F] text-[#F2EDE4] text-xs px-2 py-1 z-10">LOW STOCK</div>
               <div className="aspect-square relative mb-8 bg-[#1A1612]">
                 <Image src="/images/vs_studio_caps_1776346579559.png" alt="Nocturne Crown Snapback" fill className="object-contain object-center opacity-80" />
@@ -225,8 +226,8 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Card 4 */}
-            <div className="md:col-span-2 bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative from-right">
+            {/* Card 4 — bottom-right (2-col): zoom IN */}
+            <div id="product-br" className="md:col-span-2 bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative product-card">
               <div className="aspect-[3/2] relative mb-8 bg-[#1A1612]">
                 <Image src="/images/vs_studio_jackets_1776346376867.png" alt="Parish Cloak Jacket" fill className="object-contain object-center opacity-80" />
               </div>

@@ -139,6 +139,11 @@ html {
   opacity: 0;
 }
 
+/* Product cards start hidden — GSAP drives zoom+fade on scroll */
+.product-card {
+  opacity: 0;
+}
+
 /* ─────────────────────────────────────────────
    REDUCED MOTION — respect system preference
    Disable all scroll animations for users
