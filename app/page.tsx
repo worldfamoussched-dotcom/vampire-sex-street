@@ -91,8 +91,9 @@ export default function Home() {
       {/* SECTION 2 — ABOUT / 4-QUADRANT GRID */}
       <section id="about-section" data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] border-y-[1.5px] border-[#1A1612] relative z-20 overflow-hidden">
 
-        {/* Vertical dividing line — md only, draws top→bottom */}
-        <div className="hidden md:block absolute top-0 bottom-0 w-[1.5px] bg-[#1A1612]" style={{ left: 'calc(50% - 0.75px)' }}>
+        {/* Vertical dividing line — md only, draws top→bottom via scaleY 0→1.
+            Wrapper has NO bg — overflow-hidden clips the inner animated div. */}
+        <div className="hidden md:block absolute top-0 bottom-0 w-[1.5px] overflow-hidden" style={{ left: 'calc(50% - 0.75px)' }}>
           <div id="about-vline" className="w-full h-full bg-[#1A1612]" />
         </div>
 

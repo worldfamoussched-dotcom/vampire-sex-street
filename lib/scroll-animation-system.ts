@@ -236,13 +236,13 @@ function initAboutSection() {
 
   const tl = gsap.timeline({ scrollTrigger: stConfig });
 
-  // Lines draw first
+  // Both lines draw simultaneously — vertical top→bottom, horizontal left→right
   if (vline) tl.to(vline, { scaleY: 1, ease: 'none', duration: 2 }, 0);
-  tl.to(hline, { scaleX: 1, ease: 'none', duration: 2 }, 0.4);
+  tl.to(hline,  { scaleX: 1, ease: 'none', duration: 2 }, 0);   // same start = true cross
 
-  // Quads fade in staggered after lines start drawing
+  // Quads fade up after cross is drawn
   quads.forEach((q, i) => {
-    tl.to(q, { opacity: 1, y: 0, ease: 'none', duration: 1.2 }, 0.6 + i * 0.45);
+    tl.to(q, { opacity: 1, y: 0, ease: 'none', duration: 1 }, 1.6 + i * 0.4);
   });
 }
 
