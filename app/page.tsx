@@ -4,7 +4,6 @@ import { useScrollAnimations } from '@/hooks/useScrollAnimations';
 import HeroBlob from '@/components/HeroBlob';
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
-import TextBlob from '@/components/TextBlob';
 import Navbar from '@/components/Navbar';
 import { StatCounter } from '@/components/StatCounter';
 import { MediaPlayer } from '@/components/MediaPlayer';
@@ -35,11 +34,11 @@ export default function Home() {
         <div className="parallax-bg bg-[#E8DCC8]"></div>
         <div className="section-inner relative z-10 pt-32 pb-0 flex flex-col min-h-screen">
 
-          {/* Main Wordmark — 3D blob-to-text animation on cream background */}
-          <div className="flex-grow flex flex-col justify-center items-center px-6 md:px-12 mt-12 mb-8 w-full">
-            <div className="w-full h-[45vw] sm:h-[38vw] md:h-[30vw] max-h-[480px] min-h-[240px]">
-              <TextBlob bgColor="#E8DCC8" />
-            </div>
+          {/* Main Wordmark */}
+          <div className="flex-grow flex flex-col justify-center items-center px-6 md:px-12 mt-12 mb-8">
+            <h1 className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center">
+              VAMPIRE SEX
+            </h1>
           </div>
 
           {/* Green Accent Bar */}
@@ -296,17 +295,16 @@ export default function Home() {
 
           </div>
 
-          {/* EDITORIAL TYPE BLOCK — blob morphs into 3D text */}
-          <div className="mt-24 w-full border-[1.5px] border-[#4A7C3F] overflow-hidden bg-[#0A0A0A] flex flex-col">
-            <div className="flex justify-between items-start px-8 md:px-16 pt-10 pb-0">
+          {/* EDITORIAL TYPE BLOCK */}
+          <div className="mt-24 w-full border-[1.5px] border-[#4A7C3F] overflow-hidden bg-[#0A0A0A] flex flex-col justify-between px-8 md:px-16 py-12 md:py-16 gap-8">
+            <div className="flex justify-between items-start">
               <span className="text-[9px] tracking-[0.35em] text-[#4A7C3F] uppercase">Underground Music & Streetwear</span>
               <span className="text-[9px] tracking-[0.25em] text-[#F2EDE4]/30 font-mono uppercase">Miami, FL</span>
             </div>
-            {/* 3D canvas — blob → VAMPIRE SEX text with cursor tracking */}
-            <div className="w-full h-[55vw] sm:h-[45vw] md:h-[36vw] max-h-[520px] min-h-[260px]">
-              <TextBlob />
-            </div>
-            <div className="flex flex-col sm:flex-row justify-between items-end gap-4 border-t-[1.5px] border-[#4A7C3F]/20 px-8 md:px-16 pt-6 pb-10">
+            <h2 className="font-sans text-[13vw] md:text-[10vw] leading-[0.82] tracking-tighter text-[#F2EDE4] from-left">
+              VAMPIRE<br />SEX
+            </h2>
+            <div className="flex flex-col sm:flex-row justify-between items-end gap-4 border-t-[1.5px] border-[#4A7C3F]/20 pt-6">
               <p className="text-sm tracking-widest text-[#F2EDE4]/50 max-w-xs leading-relaxed uppercase">
                 2.71M Streams · 44 Charts · 300 DJ Supports · ADE 2025
               </p>
