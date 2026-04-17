@@ -145,6 +145,54 @@ html {
 }
 
 /* ─────────────────────────────────────────────
+   TEXT EFFECT KEYFRAMES
+   ───────────────────────────────────────────── */
+
+/* Typewriter — instant character reveal */
+@keyframes tw-reveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Slot machine — reel scrolls through chars, lands on target.
+   Uses CSS custom property --slot-end set per-element.
+   Pair with steps(REEL-1, end) timing function. */
+@keyframes slot-spin {
+  from { transform: translateY(0); }
+  to   { transform: translateY(var(--slot-end, -7em)); }
+}
+
+/* Glitch — main text shake + scanline clip */
+@keyframes glitch-main {
+  0%, 72%, 100% { transform: none; clip-path: none; }
+  73%  { transform: translate(-3px,  1px) skewX(-0.5deg); clip-path: polygon(0 18%, 100% 18%, 100% 42%, 0 42%); }
+  74%  { transform: translate( 3px, -1px) skewX( 0.5deg); clip-path: polygon(0 55%, 100% 55%, 100% 78%, 0 78%); }
+  75%  { transform: translate(-2px,  0);  clip-path: none; }
+  76%  { transform: translate( 2px,  0);  clip-path: polygon(0 30%, 100% 30%, 100% 50%, 0 50%); }
+  77%  { transform: none; clip-path: none; }
+  90%  { transform: translate(-4px,  0);  clip-path: polygon(0 40%, 100% 40%, 100% 65%, 0 65%); }
+  91%  { transform: none; clip-path: none; }
+}
+
+/* Glitch — red channel offset */
+@keyframes glitch-r {
+  0%, 72%, 77%, 91%, 100% { opacity: 0; transform: none; clip-path: none; }
+  73%  { opacity: 0.65; transform: translate( 5px, 0); clip-path: polygon(0 15%, 100% 15%, 100% 40%, 0 40%); }
+  74%  { opacity: 0.50; transform: translate(-3px, 0); clip-path: polygon(0 58%, 100% 58%, 100% 76%, 0 76%); }
+  75%  { opacity: 0; }
+  90%  { opacity: 0.55; transform: translate( 6px, 0); clip-path: polygon(0 38%, 100% 38%, 100% 60%, 0 60%); }
+}
+
+/* Glitch — cyan channel offset */
+@keyframes glitch-c {
+  0%, 72%, 77%, 91%, 100% { opacity: 0; transform: none; clip-path: none; }
+  73%  { opacity: 0.55; transform: translate(-5px, 0); clip-path: polygon(0 55%, 100% 55%, 100% 78%, 0 78%); }
+  74%  { opacity: 0.40; transform: translate( 2px, 0); clip-path: polygon(0 22%, 100% 22%, 100% 44%, 0 44%); }
+  75%  { opacity: 0; }
+  90%  { opacity: 0.45; transform: translate(-6px, 0); clip-path: polygon(0 52%, 100% 52%, 100% 68%, 0 68%); }
+}
+
+/* ─────────────────────────────────────────────
    REDUCED MOTION — respect system preference
    Disable all scroll animations for users
    who prefer reduced motion.

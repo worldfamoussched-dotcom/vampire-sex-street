@@ -5,6 +5,10 @@ import HeroBlob from '@/components/HeroBlob';
 import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import CrimsonHeader from '@/components/CrimsonHeader';
+import GlobeSymbol from '@/components/GlobeSymbol';
+import TypewriterText from '@/components/TypewriterText';
+import SlotMachineText from '@/components/SlotMachineText';
+import GlitchText from '@/components/GlitchText';
 import Navbar from '@/components/Navbar';
 import { StatCounter } from '@/components/StatCounter';
 import { MediaPlayer } from '@/components/MediaPlayer';
@@ -92,33 +96,30 @@ export default function Home() {
       {/* SECTION 2 — ABOUT / 4-QUADRANT GRID */}
       <section id="about-section" data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] border-y-[1.5px] border-[#1A1612] relative z-20 overflow-hidden">
 
-        {/* Vertical dividing line — md only, draws top→bottom via scaleY 0→1.
-            Wrapper has NO bg — overflow-hidden clips the inner animated div. */}
-        <div className="hidden md:block absolute top-0 bottom-0 w-[1.5px] overflow-hidden" style={{ left: 'calc(50% - 0.75px)' }}>
+        {/* Vertical dividing line — same 1.5px weight as horizontal.
+            No overflow-hidden — the browser rounds up a 1.5px clipping rect to 2px
+            which makes the line appear thicker. scaleY:0 already hides it. */}
+        <div className="hidden md:block absolute top-0 bottom-0 w-[1.5px]" style={{ left: 'calc(50% - 0.75px)' }}>
           <div id="about-vline" className="w-full h-full bg-[#1A1612]" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2">
 
-          {/* Q1 — Symbol + origin */}
-          <div className="about-quad p-12 md:p-24 flex flex-col items-center justify-center gap-8 min-h-[320px] md:min-h-[380px]">
-            <div className="relative w-44 h-44">
-              <div className="absolute inset-0 rounded-full border-[1.5px] border-[#1A1612]"></div>
-              <div className="absolute inset-0 rounded-[100%] border-[1.5px] border-[#1A1612] scale-y-50"></div>
-              <div className="absolute inset-0 rounded-[100%] border-[1.5px] border-[#1A1612] scale-x-50"></div>
-              <div className="absolute top-1/2 left-0 right-0 h-[1.5px] bg-[#1A1612] -translate-y-1/2"></div>
-              <div className="absolute left-1/2 top-0 bottom-0 w-[1.5px] bg-[#1A1612] -translate-x-1/2"></div>
-            </div>
-            <span className="text-[9px] tracking-[0.35em] opacity-40 uppercase">Miami, FL · Est. 2019</span>
+          {/* Q1 — Globe: GSAP spin + mouse tilt + scroll burst */}
+          <div className="about-quad p-12 md:p-24 flex flex-col items-center justify-center min-h-[320px] md:min-h-[380px]">
+            <GlobeSymbol />
           </div>
 
-          {/* Q2 — Primary description */}
+          {/* Q2 — Three-part text: typewriter / slot machine / glitch */}
           <div className="about-quad p-12 md:p-24 flex items-center min-h-[320px] md:min-h-[380px]">
             <p className="text-lg md:text-xl leading-relaxed max-w-lg">
-              Vampire Sex is an underground music project at the intersection
-              of rap, dark electronic, and raw streetwear culture.
+              <TypewriterText>
+                Vampire Sex is an underground music project at the intersection of rap, dark electronic, and raw streetwear culture.
+              </TypewriterText>
               <br /><br />
-              Limited drops. No restock. No compromise.
+              <SlotMachineText>Limited drops. No restock.</SlotMachineText>
+              {' '}
+              <GlitchText>No compromise.</GlitchText>
             </p>
           </div>
 
