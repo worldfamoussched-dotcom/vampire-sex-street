@@ -39,20 +39,23 @@ export default function Slideshow() {
           alt={slide.alt}
           fill
           sizes="100vw"
-          className={`object-cover ${slide.pos} transition-opacity duration-700 ${
-            i === current ? 'opacity-100' : 'opacity-0'
+          // Active slide sits on top (z-10) so it fades IN over the outgoing
+          // — no dark background bleed-through during the crossfade.
+          // brightness-[1.08]: boost vibrancy since photos shoot dark.
+          className={`object-cover ${slide.pos} transition-opacity duration-500 brightness-[1.08] ${
+            i === current ? 'opacity-100 z-10' : 'opacity-0 z-0'
           }`}
           priority={i === 0}
         />
       ))}
 
       {/* Slide counter */}
-      <div className="absolute top-6 left-6 text-[10px] tracking-[0.25em] text-[#E8DCC8]/50 font-mono z-10 select-none">
+      <div className="absolute top-6 left-6 text-[10px] tracking-[0.25em] text-[#E8DCC8]/50 font-mono z-20 select-none">
         {String(current + 1).padStart(2, '0')} / {String(SLIDES.length).padStart(2, '0')}
       </div>
 
       {/* Dot navigation */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10">
+      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20">
         {SLIDES.map((_, i) => (
           <button
             key={i}

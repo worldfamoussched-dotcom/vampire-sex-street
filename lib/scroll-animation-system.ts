@@ -208,39 +208,41 @@ function initResizeHandler() {
 }
 
 // ─────────────────────────────────────────────
-// 5. BLOB HERO SCROLL
-// The blob sits between hero (z-10) and the next
-// section (z-21+). CSS sticky keeps it in the
-// viewport as hero scrolls away. GSAP handles the
-// entrance scale + opacity tied to scroll.
+// 5. BLOB PARALLAX JOURNEY
+// Blob is position:fixed so GSAP can drive it
+// through the full scroll range independently of
+// document flow. Journey: fade in over the hero →
+// drift down 35vh → fade out at BLOODLINE section.
+//
+// Timeline proportions (total = 10 units):
+//   0  → 1.5  fade in   (opacity 0 → 1)
+//   1.0 → 9.0  drift     (y 5vh → 40vh)
+//   8.0 → 10   fade out  (opacity 1 → 0)
 // ─────────────────────────────────────────────
 function initBlobScroll() {
-  const blob = document.querySelector<HTMLElement>('#blob-section');
-  const hero = document.querySelector<HTMLElement>('[data-zoom="in"]');
-  if (!blob || !hero) return;
+  const blob      = document.querySelector<HTMLElement>('#blob-section');
+  const bloodline = document.querySelector<HTMLElement>('#bloodline-section');
+  if (!blob || !bloodline) return;
 
-  // NOTE: do NOT set willChange on a sticky element — it creates a new
-  // containing block and breaks position:sticky in all browsers.
+  // Explicit initial state — prevents FOUC before the timeline fires
+  gsap.set(blob, { opacity: 0, y: '5vh' });
 
-  // Entrance: animate as the hero section scrolls out.
-  // Triggering on the hero (not the blob) avoids the immediate-fire problem
-  // that occurs because the blob's top is already above the viewport bottom
-  // at page load (due to -mt-[55vh]).
-  gsap.fromTo(blob,
-    { scale: 0.86, opacity: 0 },
-    {
-      scale: 1,
-      opacity: 1,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: hero,
-        start: 'center top',  // hero's midpoint reaches viewport top
-        end: 'bottom top',    // hero fully exits
-        scrub: 1.8,
-        invalidateOnRefresh: true,
-      }
-    }
-  );
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: '[data-zoom="in"]',   // hero section
+      endTrigger: '#bloodline-section',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 2,
+      invalidateOnRefresh: true,
+    },
+  })
+    // Phase 1 — fade in as hero scrolls away
+    .to(blob, { opacity: 1, duration: 1.5, ease: 'none' })
+    // Phase 2 — slow parallax drift downward (overlaps with fade-in)
+    .to(blob, { y: '40vh', duration: 8, ease: 'none' }, 1.0)
+    // Phase 3 — fade out as user reaches BLOODLINE (overlaps with drift end)
+    .to(blob, { opacity: 0, duration: 2, ease: 'power1.in' }, 8.0);
 }
 
 // ─────────────────────────────────────────────

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sips -s format jpeg \"/Users/Malachi/Downloads/VS PICS/IMG_3765.HEIC\" --out \"/Users/Malachi/Downloads/vampire-sex street/public/images/slideshow/IMG_3765.jpg\")"
+    ]
+  }
+}

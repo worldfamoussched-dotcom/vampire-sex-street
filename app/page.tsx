@@ -77,13 +77,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3D BLOB SECTION — sticky so it floats over the cream hero as you scroll.
-          z-[15] sits between hero (z-10) and the next section (z-21+) so the
-          following sections naturally slide over it when they scroll into view. */}
+      {/* 3D BLOB SECTION — fixed so GSAP can drive it through the full scroll
+          journey: fade in over the hero → drift down → fade out at BLOODLINE.
+          z-[15] keeps it above hero (z-10) and below every content section (z-21+).
+          opacity-0 prevents flash before GSAP initialises (60ms delay on mount). */}
       <section
         id="blob-section"
         data-zoom="neutral"
-        className="sticky top-0 z-[15] -mt-[55vh] h-screen hidden md:block pointer-events-none"
+        className="fixed top-0 left-0 w-full h-screen z-[15] hidden md:block pointer-events-none opacity-0"
       >
         <HeroBlob />
       </section>
@@ -231,7 +232,7 @@ export default function Home() {
             </div>
             <div className="flex flex-col sm:flex-row items-center gap-8 border-t border-[#4A7C3F]/30 pt-8">
               <div className="text-5xl font-sans tracking-tighter text-[#4A7C3F] italic">$25</div>
-              <button className="bg-[#E8DCC8] text-[#1A1612] px-12 py-5 font-sans text-2xl tracking-[0.1em] hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-all duration-300 w-full sm:w-auto uppercase italic">
+              <button type="button" className="bg-[#E8DCC8] text-[#1A1612] px-12 py-5 font-sans text-2xl tracking-[0.1em] hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-all duration-300 w-full sm:w-auto uppercase italic">
                 Secure the Venom
               </button>
             </div>
@@ -304,7 +305,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 7 — BLOODLINE REGISTRY */}
-      <section data-zoom="neutral" className="bg-[#0A0A0A] text-[#F2EDE4] py-36 px-6 md:px-12 relative z-50 overflow-hidden border-t-[1.5px] border-[#1A1612]">
+      <section id="bloodline-section" data-zoom="neutral" className="bg-[#0A0A0A] text-[#F2EDE4] py-36 px-6 md:px-12 relative z-50 overflow-hidden border-t-[1.5px] border-[#1A1612]">
         {/* Ghost wordmark background */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
           <span className="font-sans text-[24vw] leading-none tracking-tighter text-[#1A1612] whitespace-nowrap">BLOODLINE</span>
