@@ -48,19 +48,38 @@
    Opacity-only animation on a blurred sibling div
    so it runs on the compositor (no paint/layout).
    ───────────────────────────────────────────── */
-.vs-glow-ring {
-  position: absolute;
-  inset: -6px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, #4A7C3F 0%, transparent 70%);
-  filter: blur(8px);
-  animation: vs-glow 3s ease-in-out infinite;
-  will-change: opacity;
+/* Slow orbital glow — a bright spot circles the VS badge over 7s */
+@property --vs-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
 }
 
-@keyframes vs-glow {
-  0%, 100% { opacity: 0.2; }
-  50%       { opacity: 0.7; }
+.vs-glow-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  padding: 5px;
+  background: conic-gradient(
+    from var(--vs-angle),
+    transparent 0%,
+    transparent 60%,
+    #4A7C3Faa 78%,
+    #6ec960ff 80%,
+    #4A7C3Faa 82%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: vs-orbit 7s linear infinite;
+  will-change: transform;
+}
+
+@keyframes vs-orbit {
+  to { --vs-angle: 360deg; }
 }
 
 /* ─────────────────────────────────────────────
