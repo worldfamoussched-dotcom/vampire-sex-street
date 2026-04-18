@@ -209,8 +209,9 @@ function initResizeHandler() {
 
 // ─────────────────────────────────────────────
 // 5. ABOUT SECTION — CROSS DIVIDERS + QUAD REVEAL
-// Lines draw in (scaleY / scaleX), then each
-// quadrant fades up. All scrubbed to scroll.
+// Both lines draw simultaneously as user scrolls:
+// vertical top→bottom, horizontal left→right.
+// The cross appears first, then quads fade up.
 // ─────────────────────────────────────────────
 function initAboutSection() {
   const section = document.querySelector<HTMLElement>('#about-section');
@@ -221,28 +222,28 @@ function initAboutSection() {
   const quads = gsap.utils.toArray<HTMLElement>('.about-quad');
   if (!hline || quads.length === 0) return;
 
-  // Initial states — set before any scroll fires
+  // Both lines start invisible, quads start hidden
   if (vline) gsap.set(vline, { scaleY: 0, transformOrigin: 'top center' });
-  gsap.set(hline,  { scaleX: 0, transformOrigin: 'left center' });
-  gsap.set(quads,  { opacity: 0, y: 28 });
+  gsap.set(hline, { scaleX: 0, transformOrigin: 'left center' });
+  gsap.set(quads, { opacity: 0, y: 28 });
 
-  const stConfig: ScrollTrigger.Vars = {
-    trigger: section,
-    start: 'top 72%',
-    end:   'top 5%',
-    scrub: 1.2,
-    invalidateOnRefresh: true,
-  };
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: section,
+      start: 'top 85%',
+      end:   'bottom 30%',
+      scrub: 2.5,
+      invalidateOnRefresh: true,
+    },
+  });
 
-  const tl = gsap.timeline({ scrollTrigger: stConfig });
-
-  // Both lines draw simultaneously — vertical top→bottom, horizontal left→right
+  // Cross draws simultaneously — both lines start at position 0 in timeline
   if (vline) tl.to(vline, { scaleY: 1, ease: 'none', duration: 2 }, 0);
-  tl.to(hline,  { scaleX: 1, ease: 'none', duration: 2 }, 0);   // same start = true cross
+  tl.to(hline, { scaleX: 1, ease: 'none', duration: 2 }, 0);
 
-  // Quads fade up after cross is drawn
+  // Quads fade up after cross is mostly drawn
   quads.forEach((q, i) => {
-    tl.to(q, { opacity: 1, y: 0, ease: 'none', duration: 1 }, 1.6 + i * 0.4);
+    tl.to(q, { opacity: 1, y: 0, ease: 'none', duration: 1 }, 1.6 + i * 0.35);
   });
 }
 

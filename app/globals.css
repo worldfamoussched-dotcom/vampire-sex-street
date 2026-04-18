@@ -144,6 +144,20 @@ html {
   opacity: 0;
 }
 
+/* Cross dividers — pre-hide before GSAP runs to prevent flash */
+#about-vline {
+  transform: scaleY(0);
+  transform-origin: top center;
+}
+#about-hline {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+/* Quads start hidden */
+.about-quad {
+  opacity: 0;
+}
+
 /* ─────────────────────────────────────────────
    TEXT EFFECT KEYFRAMES
    ───────────────────────────────────────────── */

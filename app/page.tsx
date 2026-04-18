@@ -3,8 +3,9 @@
 import { useScrollAnimations } from '@/hooks/useScrollAnimations';
 import HeroBlob from '@/components/HeroBlob';
 import Image from 'next/image';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import CrimsonHeader from '@/components/CrimsonHeader';
+import SplashScreen from '@/components/SplashScreen';
 import GlobeSymbol from '@/components/GlobeSymbol';
 import TypewriterText from '@/components/TypewriterText';
 import SlotMachineText from '@/components/SlotMachineText';
@@ -16,6 +17,16 @@ import { MediaPlayer } from '@/components/MediaPlayer';
 export default function Home() {
   useScrollAnimations();
   const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
+
+  // Show splash on first visit per session
+  useEffect(() => {
+    if (sessionStorage.getItem('vs-splash-seen')) {
+      setSplashDone(true);
+    }
+    // Dev: clear flag so you can re-test — remove this line before launch
+    // sessionStorage.removeItem('vs-splash-seen');
+  }, []);
   const [registrySubmitted, setRegistrySubmitted] = useState(false);
   const [offerSubmitted, setOfferSubmitted] = useState(false);
 
@@ -30,7 +41,14 @@ export default function Home() {
     }));
   }, []);
 
+  const handleSplashDone = () => {
+    sessionStorage.setItem('vs-splash-seen', '1');
+    setSplashDone(true);
+  };
+
   return (
+    <>
+      {!splashDone && <SplashScreen onDone={handleSplashDone} />}
     <main className="bg-[#0A0A0A] min-h-screen">
       <Navbar />
 
@@ -41,7 +59,10 @@ export default function Home() {
 
           {/* Main Wordmark */}
           <div className="flex-grow flex flex-col justify-center items-center px-6 md:px-12 mt-12 mb-8">
-            <h1 className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center">
+            <h1
+              className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center transition-opacity duration-[2000ms]"
+              style={{ opacity: splashDone ? 1 : 0 }}
+            >
               VAMPIRE SEX
             </h1>
           </div>
@@ -96,11 +117,15 @@ export default function Home() {
       {/* SECTION 2 — ABOUT / 4-QUADRANT GRID */}
       <section id="about-section" data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] border-y-[1.5px] border-[#1A1612] relative z-20 overflow-hidden">
 
-        {/* Vertical dividing line — same 1.5px weight as horizontal.
-            No overflow-hidden — the browser rounds up a 1.5px clipping rect to 2px
-            which makes the line appear thicker. scaleY:0 already hides it. */}
-        <div className="hidden md:block absolute top-0 bottom-0 w-[1.5px]" style={{ left: 'calc(50% - 0.75px)' }}>
-          <div id="about-vline" className="w-full h-full bg-[#1A1612]" />
+        {/* Vertical dividing line.
+            All positioning via inline style — [data-zoom]>* CSS forces
+            position:relative on direct children (overrides Tailwind's `absolute`),
+            so inline styles (highest specificity) are the only reliable escape. */}
+        <div
+          className="hidden md:block"
+          style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: '1px', zIndex: 10 }}
+        >
+          <div id="about-vline" style={{ width: '100%', height: '100%', backgroundColor: 'rgba(26,22,18,0.45)' }} />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2">
@@ -124,8 +149,8 @@ export default function Home() {
           </div>
 
           {/* Horizontal dividing line — draws left→right, spans both columns */}
-          <div className="md:col-span-2 h-[1.5px] overflow-hidden">
-            <div id="about-hline" className="w-full h-full bg-[#1A1612]" />
+          <div className="md:col-span-2 overflow-hidden" style={{ height: '1px' }}>
+            <div id="about-hline" className="w-full h-full" style={{ backgroundColor: 'rgba(26,22,18,0.45)' }} />
           </div>
 
           {/* Q3 — What we are */}
@@ -541,5 +566,6 @@ export default function Home() {
       )}
 
     </main>
+    </>
   );
 }
