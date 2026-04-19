@@ -39,6 +39,10 @@
   animation: border-spin 5s linear infinite;
 }
 
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
 @keyframes border-spin {
   to { --border-angle: 360deg; }
 }
@@ -163,14 +167,11 @@ html {
   opacity: 0;
 }
 
-/* Cross dividers — pre-hide before GSAP runs to prevent flash */
-#about-vline {
-  transform: scaleY(0);
-  transform-origin: top center;
-}
+/* Cross dividers — pre-hide before GSAP runs to prevent flash.
+   Use opacity (not transform) so GSAP has sole control of transform. */
+#about-vline,
 #about-hline {
-  transform: scaleX(0);
-  transform-origin: left center;
+  opacity: 0;
 }
 /* Quads start hidden */
 .about-quad {
@@ -180,12 +181,6 @@ html {
 /* ─────────────────────────────────────────────
    TEXT EFFECT KEYFRAMES
    ───────────────────────────────────────────── */
-
-/* Typewriter — instant character reveal */
-@keyframes tw-reveal {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
 
 /* Slot machine — reel scrolls through chars, lands on target.
    Uses CSS custom property --slot-end set per-element.

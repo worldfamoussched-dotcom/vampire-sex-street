@@ -3,19 +3,28 @@
 import { useScrollAnimations } from '@/hooks/useScrollAnimations';
 import HeroBlob from '@/components/HeroBlob';
 import Image from 'next/image';
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import CrimsonHeader from '@/components/CrimsonHeader';
 import SplashScreen from '@/components/SplashScreen';
 import GlobeSymbol from '@/components/GlobeSymbol';
 import TypewriterText from '@/components/TypewriterText';
 import SlotMachineText from '@/components/SlotMachineText';
+import SplitFlapText, { SplitFlapHandle } from '@/components/SplitFlapText';
 import GlitchText from '@/components/GlitchText';
+import TextScramble from '@/components/TextScramble';
 import Navbar from '@/components/Navbar';
 import { StatCounter } from '@/components/StatCounter';
 import { MediaPlayer } from '@/components/MediaPlayer';
 
 export default function Home() {
-  useScrollAnimations();
+  const splitFlapRef = useRef<SplitFlapHandle>(null);
+
+  // Expose split-flap ref to vanilla JS scroll system
+  useEffect(() => {
+    (window as any).__splitFlapRef = splitFlapRef;
+    return () => { delete (window as any).__splitFlapRef; };
+  }, []);
+
   const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
   const [splashDone, setSplashDone] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -23,6 +32,11 @@ export default function Home() {
     }
     return false;
   });
+
+  // GSAP must init AFTER splash completes — pass splashDone as key
+  // so the hook re-runs when main content mounts
+  useScrollAnimations(splashDone ? 'ready' : 'waiting');
+
   const [registrySubmitted, setRegistrySubmitted] = useState(false);
   const [registryLoading, setRegistryLoading] = useState(false);
   const [offerSubmitted, setOfferSubmitted] = useState(false);
@@ -68,14 +82,14 @@ export default function Home() {
           {/* Main Wordmark */}
           <div className="flex-grow flex flex-col justify-center items-center px-6 md:px-12 mt-12 mb-8">
             <h1
+              id="hero-wordmark"
               className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center"
               style={{
                 opacity: heroVisible ? 1 : 0,
-                transform: heroVisible ? 'translateY(0) scale(1)' : 'translateY(30px) scale(0.96)',
-                transition: 'opacity 2.5s cubic-bezier(0.16, 1, 0.3, 1), transform 2.5s cubic-bezier(0.16, 1, 0.3, 1)',
+                transition: 'opacity 0.3s ease',
               }}
             >
-              VAMPIRE SEX
+              <TextScramble text="VAMPIRE SEX" active={heroVisible} duration={1800} />
             </h1>
           </div>
 
@@ -115,13 +129,12 @@ export default function Home() {
       </section>
 
       {/* 3D BLOB SECTION — fixed so GSAP can drive it through the full scroll
-          journey: fade in over the hero → drift down → fade out at BLOODLINE.
-          z-[15] keeps it above hero (z-10) and below every content section (z-21+).
-          opacity-0 prevents flash before GSAP initialises (60ms delay on mount). */}
+          journey: visible on load → drift down → fade out before about section.
+          z-[15] keeps it above hero (z-10) and below every content section (z-21+). */}
       <section
         id="blob-section"
         data-zoom="neutral"
-        className="fixed top-0 left-0 w-full h-screen z-[15] hidden md:block opacity-0"
+        className="fixed top-0 left-0 w-full h-screen z-[15] hidden md:block"
         style={{ pointerEvents: 'none' }}
       >
         <HeroBlob />
@@ -133,6 +146,13 @@ export default function Home() {
           so this div acts as the scroll-position anchor for the pin. */}
       <div id="blob-anchor" className="relative z-[16] h-0" aria-hidden="true" />
 
+      {/* NORMALIZE IT — typewriter text between blob and about */}
+      <div className="relative z-[17] flex items-center justify-center py-16 bg-transparent">
+        <h2 className="font-sans text-[6vw] md:text-[4vw] tracking-tight text-[#1A1612]">
+          <TypewriterText charDelay={0.06}>Normalize It</TypewriterText>
+        </h2>
+      </div>
+
       {/* SECTION 2 — ABOUT / 4-QUADRANT GRID */}
       <section id="about-section" data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] border-y-[1.5px] border-[#1A1612] relative z-20 overflow-hidden">
 
@@ -142,9 +162,9 @@ export default function Home() {
             so inline styles (highest specificity) are the only reliable escape. */}
         <div
           className="hidden md:block"
-          style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: '1px', zIndex: 10 }}
+          style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', width: '2px', marginLeft: '-1px', zIndex: 10 }}
         >
-          <div id="about-vline" style={{ width: '100%', height: '100%', backgroundColor: 'rgba(26,22,18,0.45)' }} />
+          <div id="about-vline" style={{ width: '100%', height: '100%', backgroundColor: 'rgba(26,22,18,0.6)' }} />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2">
@@ -168,8 +188,8 @@ export default function Home() {
           </div>
 
           {/* Horizontal dividing line — draws left→right, spans both columns */}
-          <div className="md:col-span-2 overflow-hidden" style={{ height: '1px' }}>
-            <div id="about-hline" className="w-full h-full" style={{ backgroundColor: 'rgba(26,22,18,0.45)' }} />
+          <div className="md:col-span-2 overflow-hidden" style={{ height: '2px' }}>
+            <div id="about-hline" className="w-full h-full" style={{ backgroundColor: 'rgba(26,22,18,0.6)' }} />
           </div>
 
           {/* Q3 — What we are */}
@@ -423,18 +443,31 @@ export default function Home() {
           </div>
 
           {/* EDITORIAL TYPE BLOCK */}
-          <div className="mt-24 w-full border-[1.5px] border-[#4A7C3F] overflow-hidden bg-[#0A0A0A] flex flex-col justify-between px-8 md:px-16 py-12 md:py-16 gap-8">
+          <div id="editorial-block" className="mt-24 w-full border-[1.5px] border-[#4A7C3F] overflow-hidden bg-[#0A0A0A] flex flex-col justify-between px-8 md:px-16 py-12 md:py-16 gap-8">
             <div className="flex justify-between items-start">
               <span className="text-[9px] tracking-[0.35em] text-[#4A7C3F] uppercase">Underground Music & Streetwear</span>
               <span className="text-[9px] tracking-[0.25em] text-[#F2EDE4]/30 font-mono uppercase">Miami, FL</span>
             </div>
-            <h2 className="font-sans text-[13vw] md:text-[10vw] leading-[0.82] tracking-tighter text-[#F2EDE4] from-left">
-              VAMPIRE<br />SEX
-            </h2>
+            <div className="overflow-hidden">
+              <h2
+                className="font-sans text-[13vw] md:text-[10vw] leading-[0.82] tracking-tighter text-[#F2EDE4] from-left"
+                id="editorial-wordmark"
+              >
+                VAMPIRE<br />SEX
+              </h2>
+            </div>
             <div className="flex flex-col sm:flex-row justify-between items-end gap-4 border-t-[1.5px] border-[#4A7C3F]/20 pt-6">
-              <p className="text-sm tracking-widest text-[#F2EDE4]/50 max-w-xs leading-relaxed uppercase">
-                2.71M Streams · 44 Charts · 300 DJ Supports · ADE 2025
-              </p>
+              <div className="max-w-md">
+                <SplitFlapText
+                  ref={splitFlapRef}
+                  id="editorial-splitflap"
+                  className="text-xs tracking-widest"
+                  staggerMs={60}
+                  flipOutStaggerMs={25}
+                >
+                  2.71M STREAMS · 44 CHARTS · 300 DJ SUPPORTS · ADE 2025
+                </SplitFlapText>
+              </div>
               <span className="border border-[#4A7C3F] text-[#E8DCC8] px-3 py-1 text-[9px] tracking-widest uppercase whitespace-nowrap">Aesthetic No.1</span>
             </div>
           </div>
@@ -456,7 +489,7 @@ export default function Home() {
             </filter>
           </defs>
         </svg>
-        <div className="bloodline-filter-wrap absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" style={{ filter: 'url(#liquid-melt)' }}>
+        <div className="bloodline-filter-wrap absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" style={{ filter: 'url(#liquid-melt)', opacity: 0 }} id="bloodline-ghost">
           <span
             className="font-sans text-[24vw] leading-none tracking-tighter whitespace-nowrap"
             style={{
@@ -472,7 +505,7 @@ export default function Home() {
           </span>
         </div>
 
-        <div className="relative z-10 max-w-[1600px] mx-auto flex flex-col items-center text-center gap-8">
+        <div id="bloodline-content" className="relative z-10 max-w-[1600px] mx-auto flex flex-col items-center text-center gap-8" style={{ opacity: 0 }}>
           <div className="flex items-center gap-3">
             <div className="w-1.5 h-1.5 rounded-full bg-[#4A7C3F] animate-pulse"></div>
             <span className="text-[10px] tracking-[0.4em] text-[#4A7C3F] uppercase">Registry Open — 88 Spots Remaining</span>
@@ -482,9 +515,17 @@ export default function Home() {
             JOIN THE<br />BLOODLINE
           </h2>
 
-          <p className="text-xs tracking-[0.2em] opacity-50 max-w-xs uppercase from-right">
-            First access. Exclusive unreleased.<br />No restock. No exceptions.
-          </p>
+          <div className="flex flex-col gap-2 max-w-xs">
+            {['First access.', 'Exclusive unreleased.', 'No restock.', 'No exceptions.'].map((line, i) => (
+              <p
+                key={line}
+                className="bloodline-line text-xs tracking-[0.2em] opacity-0 uppercase"
+                style={{ transitionDelay: `${i * 0.15}s` }}
+              >
+                {line}
+              </p>
+            ))}
+          </div>
 
           {registrySubmitted ? (
             <div className="flex flex-col items-center gap-3 mt-2 from-left">

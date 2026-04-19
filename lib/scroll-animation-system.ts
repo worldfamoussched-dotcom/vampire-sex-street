@@ -3,6 +3,9 @@ import ScrollTrigger from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Module-level ref so cleanup can remove the resize listener
+let resizeHandler: (() => void) | null = null;
+
 // ─────────────────────────────────────────────
 // CONSTANTS — tweak these to tune the feel
 // ─────────────────────────────────────────────
@@ -219,12 +222,15 @@ function initHorizontalParallax() {
 // font-load / image-load to prevent drift.
 // ─────────────────────────────────────────────
 function initResizeHandler() {
-  // Debounced resize
+  // Remove previous handler if re-initialized
+  if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+
   let resizeTimer: NodeJS.Timeout;
-  window.addEventListener('resize', () => {
+  resizeHandler = () => {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 200);
-  });
+  };
+  window.addEventListener('resize', resizeHandler);
 }
 
 // ─────────────────────────────────────────────
@@ -243,39 +249,38 @@ function initAboutSection() {
   if (!hline || quads.length === 0) return;
 
   // Both lines start invisible, quads start hidden
-  if (vline) gsap.set(vline, { scaleY: 0, transformOrigin: 'top center' });
-  gsap.set(hline, { scaleX: 0, transformOrigin: 'left center' });
+  if (vline) gsap.set(vline, { scaleY: 0, opacity: 0, transformOrigin: 'top center' });
+  gsap.set(hline, { scaleX: 0, opacity: 0, transformOrigin: 'left center' });
   gsap.set(quads, { opacity: 0, y: 28 });
 
   // Timeline proportions (total 12 units):
   //   0   → 2    cross lines draw in simultaneously
   //   1.6 → 5    quads fade up staggered
-  //   5   → 6.5  hold — content fully visible
-  //   6.5 → 9.5  entire section fades to black
-  //   9.5 → 12   dead zone — section fully invisible, pin still held
+  //   5   → 7    hold — content fully visible
+  //   7   → 12   entire section fades out, ending right at pin release
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: section,
       start: 'top top',       // pin when section reaches top of viewport
-      end: '+=200%',          // hold for 2x section height of scroll distance
+      end: '+=250%',          // generous scroll distance for smooth fade
       pin: true,              // anchor the section
       pinSpacing: true,       // push content below down
-      scrub: 1.5,             // tighter scrub so fade completes before unpin
+      scrub: 2.5,             // smooth tracking between scroll and animation
       invalidateOnRefresh: true,
     },
   });
 
-  // Phase 1 — Cross draws simultaneously
-  if (vline) tl.to(vline, { scaleY: 1, ease: 'none', duration: 2 }, 0);
-  tl.to(hline, { scaleX: 1, ease: 'none', duration: 2 }, 0);
+  // Phase 1 — Cross draws simultaneously (opacity + scale)
+  if (vline) tl.to(vline, { scaleY: 1, opacity: 1, ease: 'none', duration: 2 }, 0);
+  tl.to(hline, { scaleX: 1, opacity: 1, ease: 'none', duration: 2 }, 0);
 
   // Phase 2 — Quads fade up staggered after cross is mostly drawn
   quads.forEach((q, i) => {
     tl.to(q, { opacity: 1, y: 0, ease: 'none', duration: 1.2 }, 1.6 + i * 0.8);
   });
 
-  // Phase 3 — Fade section completely out, finishing well before pin releases
-  tl.to(section, { opacity: 0, ease: 'power2.in', duration: 3 }, 6.5);
+  // Phase 3 — Gradual fade out, fills remaining timeline (no dead zone)
+  tl.to(section, { opacity: 0, ease: 'none', duration: 5 }, 7);
 }
 
 // ─────────────────────────────────────────────
@@ -361,8 +366,8 @@ function initBlobScroll() {
   const about     = document.querySelector<HTMLElement>('#about-section');
   if (!blob || !about) return;
 
-  // Explicit initial state — prevents FOUC before the timeline fires
-  gsap.set(blob, { opacity: 0, y: '5vh' });
+  // Blob starts fully visible — no fade-in needed
+  gsap.set(blob, { opacity: 1, y: '0vh' });
 
   gsap.timeline({
     scrollTrigger: {
@@ -374,12 +379,10 @@ function initBlobScroll() {
       invalidateOnRefresh: true,
     },
   })
-    // Phase 1 — fade in as hero scrolls away
-    .to(blob, { opacity: 1, duration: 1.5, ease: 'none' })
-    // Phase 2 — slow parallax drift downward
-    .to(blob, { y: '25vh', duration: 3, ease: 'none' }, 1.0)
-    // Phase 3 — fade out before about section arrives
-    .to(blob, { opacity: 0, duration: 2, ease: 'power1.in' }, 3.0);
+    // Phase 1 — slow parallax drift downward as user scrolls
+    .to(blob, { y: '15vh', duration: 3, ease: 'none' })
+    // Phase 2 — fade out before about section arrives (linear = no sudden drop)
+    .to(blob, { opacity: 0, duration: 2.5, ease: 'none' }, 2);
 }
 
 // ─────────────────────────────────────────────
@@ -432,24 +435,10 @@ function initSectionPins() {
     });
   }
 
-  // ── About section fade-in ──
+  // ── About section ──
   // About (z-20) naturally covers the blob (z-15) as it scrolls up.
-  // Fade the about section's opacity from 0→1 for a smooth reveal.
-  const about = document.querySelector<HTMLElement>('#about-section');
-  if (about) {
-    gsap.set(about, { opacity: 0 });
-    gsap.to(about, {
-      opacity: 1,
-      ease: 'power1.out',
-      scrollTrigger: {
-        trigger: about,
-        start: 'top 85%',
-        end: 'top 40%',
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-      },
-    });
-  }
+  // initAboutSection() handles the pin, cross-line draw, quad reveal,
+  // and fade-out. No extra opacity control needed here.
 
   // Pin config per section: [selector, scrollDistance]
   // scrollDistance is how much extra scroll the user
@@ -457,8 +446,8 @@ function initSectionPins() {
   const pins: [string, string][] = [
     ['#products-section', '+=80%'],
     ['#usb-section',      '+=60%'],
-    ['#epk-section',      '+=80%'],
-    ['#bloodline-section','+=60%'],
+    ['#epk-section',      '+=300%'],
+    ['#bloodline-section','+=120%'],
   ];
 
   pins.forEach(([sel, end]) => {
@@ -468,6 +457,8 @@ function initSectionPins() {
     // Skip compact / data-compact sections
     if (section.hasAttribute('data-compact')) return;
 
+    // Simple pin — section sticks at top, then releases.
+    // No fade-out here; scroll parallax and zoom handle transitions.
     ScrollTrigger.create({
       trigger: section,
       start: 'top top',
@@ -477,6 +468,116 @@ function initSectionPins() {
       invalidateOnRefresh: true,
     });
   });
+}
+
+// ─────────────────────────────────────────────
+// EDITORIAL FLIP-OUT + BLOODLINE DELAYED FADE-IN
+// ─────────────────────────────────────────────
+function initEditorialFlipOut() {
+  const epk = document.querySelector<HTMLElement>('#epk-section');
+  if (!epk) return;
+
+  let flipOutFired = false;
+
+  // Trigger split-flap flip-out at ~40% of EPK pin scroll
+  ScrollTrigger.create({
+    trigger: epk,
+    start: 'top top',
+    end: '+=300%',
+    onUpdate: (self) => {
+      if (self.progress > 0.4 && !flipOutFired) {
+        flipOutFired = true;
+        const ref = (window as any).__splitFlapRef;
+        if (ref?.current?.triggerFlipOut) {
+          ref.current.triggerFlipOut();
+        }
+      }
+    },
+  });
+
+  // Scrub-driven fade-out for EPK content in the last 20% of pin
+  const epkInner = epk.querySelector<HTMLElement>('.from-bottom');
+  if (epkInner) {
+    const epkTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: epk,
+        start: 'top top',
+        end: '+=300%',
+        scrub: 0.6,
+      },
+    });
+    // Hold at full visibility for first 80%
+    epkTl.to(epkInner, { opacity: 1, y: 0, duration: 0.8 });
+    // Fade out in the last 20%
+    epkTl.to(epkInner, { opacity: 0, y: -40, duration: 0.2, ease: 'none' });
+  }
+
+  // Parallax zoom-in from behind: section pins FIRST, then
+  // scroll drives the content to scale up from depth into frame.
+  // All scrub triggers match the pin range (top top → +=120%).
+  const bloodGhost = document.querySelector<HTMLElement>('#bloodline-ghost');
+  const bloodContent = document.querySelector<HTMLElement>('#bloodline-content');
+  const bloodSection = document.querySelector<HTMLElement>('#bloodline-section');
+
+  if (bloodSection) {
+    // Set initial state: scaled down, invisible — looks "far behind"
+    if (bloodGhost) gsap.set(bloodGhost, { scale: 0.5, opacity: 0 });
+    if (bloodContent) gsap.set(bloodContent, { scale: 0.6, opacity: 0 });
+
+    // Ghost wordmark zooms in from deep behind (first 70% of pin scroll)
+    if (bloodGhost) {
+      gsap.to(bloodGhost, {
+        scale: 1,
+        opacity: 1,
+        ease: 'power1.in',
+        scrollTrigger: {
+          trigger: bloodSection,
+          start: 'top top',
+          end: '+=120%',
+          scrub: 0.8,
+        },
+      });
+    }
+
+    // Content zooms in from behind (starts at 20% progress, lands at 80%)
+    if (bloodContent) {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: bloodSection,
+          start: 'top top',
+          end: '+=120%',
+          scrub: 0.6,
+        },
+      });
+      // First 20%: nothing visible
+      tl.to(bloodContent, { scale: 0.6, opacity: 0, duration: 0.2 });
+      // 20%–80%: zoom from behind into place
+      tl.to(bloodContent, { scale: 1, opacity: 1, duration: 0.8, ease: 'power1.in' });
+    }
+
+    // Staggered taglines appear in the last 40% of pin
+    const lines = gsap.utils.toArray<HTMLElement>('.bloodline-line');
+    if (lines.length) {
+      gsap.set(lines, { y: 14, opacity: 0 });
+      const lineTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: bloodSection,
+          start: 'top top',
+          end: '+=120%',
+          scrub: 0.4,
+        },
+      });
+      // Wait through first 60%
+      lineTl.to(lines, { opacity: 0, duration: 0.6 });
+      // 60%–100%: stagger in
+      lineTl.to(lines, {
+        opacity: 0.5,
+        y: 0,
+        stagger: 0.05,
+        duration: 0.4,
+      });
+    }
+  }
 }
 
 // ─────────────────────────────────────────────
@@ -521,6 +622,7 @@ export function initScrollAnimations() {
   initProductCards();
   initBlobScroll();
   initSectionPins();
+  initEditorialFlipOut();
   initResizeHandler();
 
   // Final refresh after all triggers registered
@@ -532,9 +634,14 @@ export function initScrollAnimations() {
 // ─────────────────────────────────────────────
 export function cleanupScrollAnimations() {
   ScrollTrigger.getAll().forEach(t => t.kill());
-  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section, #blob-anchor, #hero-section .section-inner, #about-section, #about-vline, #about-hline, .about-quad, .product-card, [data-crimson-header], #products-section, #usb-section, #epk-section, #bloodline-section', {
+  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section, #blob-anchor, #hero-section .section-inner, #about-section, #about-vline, #about-hline, .about-quad, .product-card, [data-crimson-header], #editorial-block, #bloodline-ghost, #bloodline-content, .bloodline-line', {
     clearProps: 'all'
   });
+  // Remove resize listener
+  if (resizeHandler) {
+    window.removeEventListener('resize', resizeHandler);
+    resizeHandler = null;
+  }
   // Reset blob pointer-events
   const blob = document.querySelector<HTMLElement>('#blob-section');
   if (blob) blob.style.pointerEvents = 'none';

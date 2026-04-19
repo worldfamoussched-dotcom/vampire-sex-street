@@ -16,7 +16,24 @@ const spaceMono = Space_Mono({
 
 export const metadata: Metadata = {
   title: 'VAMPIRE SEX',
-  description: 'Official Merch & Music Website',
+  description: 'Minimal tech house DJ duo. Official merch, music, and booking.',
+  metadataBase: new URL('https://vampiresex.com'),
+  openGraph: {
+    title: 'VAMPIRE SEX',
+    description: 'Minimal tech house DJ duo. Official merch, music, and booking.',
+    siteName: 'VAMPIRE SEX',
+    images: [{ url: '/images/slideshow/vs_photo_3.jpg', width: 1920, height: 1080 }],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VAMPIRE SEX',
+    description: 'Minimal tech house DJ duo. Official merch, music, and booking.',
+    images: ['/images/slideshow/vs_photo_3.jpg'],
+  },
+  icons: {
+    icon: '/icon.svg',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

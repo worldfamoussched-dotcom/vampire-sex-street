@@ -7,6 +7,9 @@ import { initScrollAnimations, cleanupScrollAnimations } from '@/lib/scroll-anim
  */
 export function useScrollAnimations(key: string | number = 'default') {
   useEffect(() => {
+    // Skip init while splash screen is showing (main content not in DOM)
+    if (key === 'waiting') return;
+
     // Small delay lets DOM paint before GSAP measures
     const timer = setTimeout(() => {
       initScrollAnimations();
