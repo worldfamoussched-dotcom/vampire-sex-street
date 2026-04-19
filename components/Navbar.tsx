@@ -56,7 +56,7 @@ export default function Navbar() {
           <div className="vs-glow-ring" />
 
           {/* Badge */}
-          <div className="relative w-full h-full rounded-full border-[1.5px] border-[#1A1612] bg-[#E8DCC8] flex items-center justify-center transition-colors duration-300 hover:bg-[#1A1612] group">
+          <div className="relative w-full h-full rounded-full border-[1.5px] border-[#1A1612] bg-[#E8DCC8] flex items-center justify-center transition-colors duration-300 hover:bg-[#1A1612] group animate-[spin_8s_linear_infinite]">
             <span
               className="font-sans text-2xl tracking-tighter leading-none mt-1 text-[#1A1612] group-hover:text-[#E8DCC8] transition-colors duration-300"
               style={{ fontSize: open ? '1rem' : undefined }}

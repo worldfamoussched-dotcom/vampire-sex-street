@@ -181,13 +181,13 @@ export default function SplashScreen({ onDone }: { onDone: () => void }) {
     };
 
     // phase machine
-    type Phase = 'boot'|'draw'|'stats'|'accel'|'explode'|'fade';
-    type Pt = { x:number; y:number; vx:number; vy:number; ch:string; r:number; g:number; b:number; a:number };
+    type Phase = 'boot'|'draw'|'stats'|'accel'|'unravel'|'dust'|'zoom';
+    type Pt = { x:number; y:number; vx:number; vy:number; ch:string; r:number; g:number; b:number; a:number; size:number; rot:number; dRot:number };
 
     let phase: Phase = 'boot', phaseStart = performance.now();
     let ang = 0, bootStep = 0, statsStep = 0;
     let pts: Pt[] = [];
-    const D = { boot:1.3, draw:3.8, stats:3.6, accel:1.5, explode:2.1, fade:1.2 };
+    const D = { boot:1.3, draw:3.8, stats:3.6, accel:1.5, unravel:2.0, dust:1.8, zoom:1.4 };
 
     const go = (p: Phase, now: number) => { phase = p; phaseStart = now; };
 
@@ -236,42 +236,109 @@ export default function SplashScreen({ onDone }: { onDone: () => void }) {
         ang += 0.007 + spin * 0.09;
         drawLattice(1, ang, 1);
         if (sec >= D.accel) {
-          pts = E8.nodes.map((n, i) => {
+          pts = [];
+          E8.nodes.forEach((n, i) => {
             const [px, py] = toC(n[0], n[1], ang);
             const oa = Math.atan2(py - CY, px - CX);
-            const spd = 1.5 + Math.random() * 5;
+            const spd = 0.3 + Math.random() * 1.5;
             const [r, g, b] = PC[i % PC.length];
-            return { x:px, y:py, vx:Math.cos(oa)*spd+(Math.random()-.5)*2, vy:Math.sin(oa)*spd+(Math.random()-.5)*2, ch:NODE_CH[n[2]%NODE_CH.length], r, g, b, a:1 };
+            pts.push({ x:px, y:py, vx:Math.cos(oa)*spd+(Math.random()-.5)*0.8, vy:Math.sin(oa)*spd+(Math.random()-.5)*0.8 - 0.5, ch:NODE_CH[n[2]%NODE_CH.length], r, g, b, a:1, size:CS, rot:0, dRot:(Math.random()-.5)*0.1 });
           });
-          go('explode', now);
+          for (let i = 0; i < Math.min(200, E8.edges.length); i++) {
+            const [a, b] = E8.edges[i];
+            const [ax, ay] = toC(E8.nodes[a][0], E8.nodes[a][1], ang);
+            const [bx, by] = toC(E8.nodes[b][0], E8.nodes[b][1], ang);
+            const t = Math.random();
+            const mx = ax + (bx-ax)*t, my = ay + (by-ay)*t;
+            const oa = Math.atan2(my - CY, mx - CX) + (Math.random()-.5)*1.2;
+            const spd = 0.2 + Math.random() * 1.0;
+            const [r, g, b2] = PC[i % PC.length];
+            const dustCh = ['.', '\u00B7', ',', ':', '*'][Math.floor(Math.random()*5)];
+            pts.push({ x:mx, y:my, vx:Math.cos(oa)*spd, vy:Math.sin(oa)*spd - 0.3 - Math.random()*0.5, ch:dustCh, r, g, b:b2, a:0.8, size:CS*0.5+Math.random()*CS*0.4, rot:Math.random()*Math.PI*2, dRot:(Math.random()-.5)*0.15 });
+          }
+          go('unravel', now);
         }
       }
 
-      // particles scatter
-      if (phase === 'explode') {
-        const p = Math.min(1, sec / D.explode);
-        ctx.font = `${CS}px "Courier New",monospace`;
+      // unravel — lattice peels apart into drifting fragments
+      if (phase === 'unravel') {
+        const p = Math.min(1, sec / D.unravel);
+        const ease = 1 - Math.pow(1 - p, 3);
+        ctx.save();
         pts.forEach(pt => {
-          pt.x += pt.vx; pt.y += pt.vy;
-          pt.vx *= 0.98; pt.vy = pt.vy * 0.98 + 0.06;
-          pt.a = Math.max(0, 1 - p * 1.4);
+          pt.x += pt.vx * (1 + ease * 2);
+          pt.y += pt.vy * (1 + ease * 2);
+          pt.vx *= 0.985;
+          pt.vy = pt.vy * 0.985 - 0.02;
+          pt.rot += pt.dRot;
+          pt.a = Math.max(0, 1 - ease * 0.3);
+          const shrink = 1 - ease * 0.3;
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.font = `${pt.size * shrink}px "Courier New",monospace`;
           ctx.fillStyle = `rgba(${pt.r},${pt.g},${pt.b},${pt.a})`;
-          ctx.fillText(pt.ch, pt.x, pt.y);
+          ctx.fillText(pt.ch, -pt.size*0.28, pt.size*0.36);
+          ctx.restore();
         });
-        if (sec >= D.explode) go('fade', now);
+        ctx.restore();
+        if (sec >= D.unravel) go('dust', now);
       }
 
-      // fade out
-      if (phase === 'fade') {
-        const p = Math.min(1, sec / D.fade);
-        ctx.font = `${CS}px "Courier New",monospace`;
+      // dust — particles shrink, dissolve, drift upward like ash
+      if (phase === 'dust') {
+        const p = Math.min(1, sec / D.dust);
+        const ease = p * p;
+        if (wrap) {
+          const scale = 1 + ease * 0.8;
+          wrap.style.transform = `scale(${scale})`;
+          wrap.style.transformOrigin = 'center center';
+        }
+        ctx.save();
         pts.forEach(pt => {
-          pt.x += pt.vx * 0.7; pt.y += pt.vy * 0.7 + 0.08;
-          ctx.fillStyle = `rgba(${pt.r},${pt.g},${pt.b},${Math.max(0,(1-p)*0.5)})`;
-          ctx.fillText(pt.ch, pt.x, pt.y);
+          pt.x += pt.vx * 0.6;
+          pt.y += pt.vy * 0.6 - 0.4 - ease * 1.5;
+          pt.vx += (Math.random() - 0.5) * 0.15;
+          pt.rot += pt.dRot * (1 + ease);
+          pt.a = Math.max(0, (1 - ease) * 0.9);
+          const shrink = Math.max(0.1, 1 - ease * 0.8);
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.font = `${pt.size * shrink}px "Courier New",monospace`;
+          ctx.fillStyle = `rgba(${pt.r},${pt.g},${pt.b},${pt.a})`;
+          ctx.fillText(pt.ch, -pt.size*0.14, pt.size*0.18);
+          ctx.restore();
         });
-        if (wrap) wrap.style.opacity = String(1 - p);
-        if (sec >= D.fade) { cancelAnimationFrame(rafRef.current); doneRef.current(); return; }
+        ctx.restore();
+        if (sec >= D.dust) go('zoom', now);
+      }
+
+      // zoom — final zoom-in with fade, then hand off
+      if (phase === 'zoom') {
+        const p = Math.min(1, sec / D.zoom);
+        const ease = 1 - Math.pow(1 - p, 2);
+        if (wrap) {
+          const scale = 1.8 + ease * 1.2;
+          wrap.style.transform = `scale(${scale})`;
+          wrap.style.opacity = String(1 - ease);
+        }
+        ctx.save();
+        pts.forEach(pt => {
+          pt.y -= 1.5;
+          pt.rot += pt.dRot;
+          const a = Math.max(0, (1 - ease) * 0.3);
+          const shrink = Math.max(0.05, 0.2 - ease * 0.2);
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.font = `${pt.size * shrink}px "Courier New",monospace`;
+          ctx.fillStyle = `rgba(${pt.r},${pt.g},${pt.b},${a})`;
+          ctx.fillText(pt.ch, 0, 0);
+          ctx.restore();
+        });
+        ctx.restore();
+        if (sec >= D.zoom) { cancelAnimationFrame(rafRef.current); doneRef.current(); return; }
       }
 
       rafRef.current = requestAnimationFrame(tick);

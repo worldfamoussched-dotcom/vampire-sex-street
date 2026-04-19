@@ -81,7 +81,7 @@ function initSectionZoom() {
 // positioning via CSS sticky + initBlobScroll.
 // ─────────────────────────────────────────────
 function initSectionOverlap() {
-  const sections = gsap.utils.toArray<HTMLElement>('[data-zoom]:not(#blob-section)');
+  const sections = gsap.utils.toArray<HTMLElement>('[data-zoom]:not(#blob-section):not(#about-section)');
 
   sections.forEach((section, i) => {
     // skip first section — nothing to overlap into
@@ -105,7 +105,7 @@ function initSectionOverlap() {
           trigger: section,
           start: 'top 95%',
           end: 'top 60%',
-          scrub: 0.6,
+          scrub: 0.5,
           invalidateOnRefresh: true,
         }
       }
@@ -152,6 +152,26 @@ function initHorizontalParallax() {
 
   // Elements entering from the left
   gsap.utils.toArray<HTMLElement>('.from-left').forEach(el => {
+    // [data-fade-in] elements get a pure opacity fade — no horizontal slide
+    if (el.hasAttribute('data-fade-in')) {
+      gsap.fromTo(el,
+        { opacity: 0 },
+        {
+          opacity: 1,
+          duration: 1.2,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 85%',
+            end: 'top 40%',
+            scrub,
+            invalidateOnRefresh: true,
+          }
+        }
+      );
+      return;
+    }
+
     gsap.set(el, { willChange: 'transform' });
 
     gsap.fromTo(el,
@@ -227,24 +247,35 @@ function initAboutSection() {
   gsap.set(hline, { scaleX: 0, transformOrigin: 'left center' });
   gsap.set(quads, { opacity: 0, y: 28 });
 
+  // Timeline proportions (total 12 units):
+  //   0   → 2    cross lines draw in simultaneously
+  //   1.6 → 5    quads fade up staggered
+  //   5   → 6.5  hold — content fully visible
+  //   6.5 → 9.5  entire section fades to black
+  //   9.5 → 12   dead zone — section fully invisible, pin still held
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: section,
-      start: 'top 85%',
-      end:   'bottom 30%',
-      scrub: 2.5,
+      start: 'top top',       // pin when section reaches top of viewport
+      end: '+=200%',          // hold for 2x section height of scroll distance
+      pin: true,              // anchor the section
+      pinSpacing: true,       // push content below down
+      scrub: 1.5,             // tighter scrub so fade completes before unpin
       invalidateOnRefresh: true,
     },
   });
 
-  // Cross draws simultaneously — both lines start at position 0 in timeline
+  // Phase 1 — Cross draws simultaneously
   if (vline) tl.to(vline, { scaleY: 1, ease: 'none', duration: 2 }, 0);
   tl.to(hline, { scaleX: 1, ease: 'none', duration: 2 }, 0);
 
-  // Quads fade up after cross is mostly drawn
+  // Phase 2 — Quads fade up staggered after cross is mostly drawn
   quads.forEach((q, i) => {
-    tl.to(q, { opacity: 1, y: 0, ease: 'none', duration: 1 }, 1.6 + i * 0.35);
+    tl.to(q, { opacity: 1, y: 0, ease: 'none', duration: 1.2 }, 1.6 + i * 0.8);
   });
+
+  // Phase 3 — Fade section completely out, finishing well before pin releases
+  tl.to(section, { opacity: 0, ease: 'power2.in', duration: 3 }, 6.5);
 }
 
 // ─────────────────────────────────────────────
@@ -266,7 +297,7 @@ function initProductCards() {
         trigger: header,
         start: 'top bottom',
         end: 'bottom top',
-        scrub: 1.5,
+        scrub: 1.0,
         invalidateOnRefresh: true,
       },
     });
@@ -322,13 +353,13 @@ function initProductCards() {
 //
 // Timeline proportions (total = 10 units):
 //   0  → 1.5  fade in   (opacity 0 → 1)
-//   1.0 → 9.0  drift     (y 5vh → 40vh)
-//   8.0 → 10   fade out  (opacity 1 → 0)
+//   1.0 → 4.0  drift     (y 5vh → 25vh)
+//   3.0 → 5.0  fade out  (opacity 1 → 0) — gone before about section
 // ─────────────────────────────────────────────
 function initBlobScroll() {
   const blob      = document.querySelector<HTMLElement>('#blob-section');
-  const bloodline = document.querySelector<HTMLElement>('#bloodline-section');
-  if (!blob || !bloodline) return;
+  const about     = document.querySelector<HTMLElement>('#about-section');
+  if (!blob || !about) return;
 
   // Explicit initial state — prevents FOUC before the timeline fires
   gsap.set(blob, { opacity: 0, y: '5vh' });
@@ -336,24 +367,147 @@ function initBlobScroll() {
   gsap.timeline({
     scrollTrigger: {
       trigger: '[data-zoom="in"]',   // hero section
-      endTrigger: '#bloodline-section',
+      endTrigger: '#about-section',
       start: 'top top',
-      end: 'bottom bottom',
-      scrub: 2,
+      end: 'top top',
+      scrub: 1.5,
       invalidateOnRefresh: true,
     },
   })
     // Phase 1 — fade in as hero scrolls away
     .to(blob, { opacity: 1, duration: 1.5, ease: 'none' })
-    // Phase 2 — slow parallax drift downward (overlaps with fade-in)
-    .to(blob, { y: '40vh', duration: 8, ease: 'none' }, 1.0)
-    // Phase 3 — fade out as user reaches BLOODLINE (overlaps with drift end)
-    .to(blob, { opacity: 0, duration: 2, ease: 'power1.in' }, 8.0);
+    // Phase 2 — slow parallax drift downward
+    .to(blob, { y: '25vh', duration: 3, ease: 'none' }, 1.0)
+    // Phase 3 — fade out before about section arrives
+    .to(blob, { opacity: 0, duration: 2, ease: 'power1.in' }, 3.0);
+}
+
+// ─────────────────────────────────────────────
+// 8. SECTION PINS — anchor/sticky scroll stops
+// Each major section pins in place, animations
+// play out via scrub, then releases. Gives every
+// section focused screen time before moving on.
+//
+// Compact sections (marquee, streaming strip,
+// footer) are excluded — they're thin transitions.
+// About section is excluded — it has its own
+// more complex pin in initAboutSection().
+// ─────────────────────────────────────────────
+function initSectionPins() {
+  // Blob anchor pin: the 3D blob is position:fixed so it
+  // can't be pinned directly. #blob-anchor is an invisible
+  // spacer in document flow that pauses the scroll here,
+  // giving users time to interact with the blob.
+  //
+  // During the pin, onUpdate writes splitProgress (0→1) to
+  // blob-section's dataset. The Three.js BlobMesh reads this
+  // in useFrame to drive the split-and-scatter animation.
+  const blobAnchor = document.querySelector<HTMLElement>('#blob-anchor');
+  const blob = document.querySelector<HTMLElement>('#blob-section');
+  if (blobAnchor) {
+    ScrollTrigger.create({
+      trigger: blobAnchor,
+      start: 'top top',
+      end: '+=120%',
+      pin: true,
+      pinSpacing: true,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        if (blob) blob.dataset.splitProgress = String(self.progress);
+      },
+      onEnter: () => { if (blob) blob.style.pointerEvents = 'auto'; },
+      onLeave: () => {
+        if (blob) {
+          blob.style.pointerEvents = 'none';
+          blob.dataset.splitProgress = '1';
+        }
+      },
+      onEnterBack: () => { if (blob) blob.style.pointerEvents = 'auto'; },
+      onLeaveBack: () => {
+        if (blob) {
+          blob.style.pointerEvents = 'none';
+          blob.dataset.splitProgress = '0';
+        }
+      },
+    });
+  }
+
+  // ── About section fade-in ──
+  // About (z-20) naturally covers the blob (z-15) as it scrolls up.
+  // Fade the about section's opacity from 0→1 for a smooth reveal.
+  const about = document.querySelector<HTMLElement>('#about-section');
+  if (about) {
+    gsap.set(about, { opacity: 0 });
+    gsap.to(about, {
+      opacity: 1,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: about,
+        start: 'top 85%',
+        end: 'top 40%',
+        scrub: 0.6,
+        invalidateOnRefresh: true,
+      },
+    });
+  }
+
+  // Pin config per section: [selector, scrollDistance]
+  // scrollDistance is how much extra scroll the user
+  // has to do before the pin releases (% of viewport)
+  const pins: [string, string][] = [
+    ['#products-section', '+=80%'],
+    ['#usb-section',      '+=60%'],
+    ['#epk-section',      '+=80%'],
+    ['#bloodline-section','+=60%'],
+  ];
+
+  pins.forEach(([sel, end]) => {
+    const section = document.querySelector<HTMLElement>(sel);
+    if (!section) return;
+
+    // Skip compact / data-compact sections
+    if (section.hasAttribute('data-compact')) return;
+
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end,
+      pin: true,
+      pinSpacing: true,
+      invalidateOnRefresh: true,
+    });
+  });
 }
 
 // ─────────────────────────────────────────────
 // MAIN INIT — call this once on mount
 // ─────────────────────────────────────────────
+// ─────────────────────────────────────────────
+// HERO FADE — content fades out as user scrolls
+// down through the hero section. Scrub-driven so
+// it tracks scroll position exactly.
+// ─────────────────────────────────────────────
+function initHeroFade() {
+  const hero = document.querySelector<HTMLElement>('#hero-section');
+  if (!hero) return;
+
+  const inner = hero.querySelector<HTMLElement>('.section-inner');
+  if (!inner) return;
+
+  gsap.to(inner, {
+    opacity: 0,
+    y: -40,
+    ease: 'none',
+    scrollTrigger: {
+      trigger: hero,
+      start: 'top top',
+      end: 'bottom top',
+      scrub: 0.5,
+      invalidateOnRefresh: true,
+    },
+  });
+}
+
 export function initScrollAnimations() {
   // Kill any existing triggers before re-init (useful in React)
   ScrollTrigger.getAll().forEach(t => t.kill());
@@ -362,9 +516,11 @@ export function initScrollAnimations() {
   initSectionOverlap();
   initVerticalParallax();
   initHorizontalParallax();
+  initHeroFade();
   initAboutSection();
   initProductCards();
   initBlobScroll();
+  initSectionPins();
   initResizeHandler();
 
   // Final refresh after all triggers registered
@@ -376,7 +532,10 @@ export function initScrollAnimations() {
 // ─────────────────────────────────────────────
 export function cleanupScrollAnimations() {
   ScrollTrigger.getAll().forEach(t => t.kill());
-  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section, #about-vline, #about-hline, .about-quad, .product-card, [data-crimson-header]', {
+  gsap.set('[data-zoom], .parallax-bg, .from-left, .from-right, #blob-section, #blob-anchor, #hero-section .section-inner, #about-section, #about-vline, #about-hline, .about-quad, .product-card, [data-crimson-header], #products-section, #usb-section, #epk-section, #bloodline-section', {
     clearProps: 'all'
   });
+  // Reset blob pointer-events
+  const blob = document.querySelector<HTMLElement>('#blob-section');
+  if (blob) blob.style.pointerEvents = 'none';
 }

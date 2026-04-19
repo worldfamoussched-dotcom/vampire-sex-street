@@ -4,10 +4,10 @@ import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 
 const tracks = [
-  { id: 1, title: 'Disco Party Baby', artist: 'Vampire Sex', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', artwork: '/images/vs_urban_tees_1776346145677.png' },
-  { id: 2, title: 'C\'mon Dance With Me', artist: 'Vampire Sex', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', artwork: '/images/vs_urban_hoodies_1776346269547.png' },
-  { id: 3, title: 'That\'s Jack', artist: 'Vampire Sex', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', artwork: '/images/vs_studio_caps_1776346579559.png' },
-  { id: 4, title: 'Madonna', artist: 'Vampire Sex', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', artwork: '/images/vs_studio_jackets_1776346376867.png' },
+  { id: 1, title: 'Disco Party Baby', artist: 'Vampire Sex', url: '/audio/disco-party-baby.mp3', artwork: '/images/vs_urban_tees_1776346145677.png' },
+  { id: 2, title: 'C\'mon Dance With Me', artist: 'Vampire Sex', url: '/audio/cmon-dance-with-me.mp3', artwork: '/images/vs_urban_hoodies_1776346269547.png' },
+  { id: 3, title: 'That\'s Jack', artist: 'Vampire Sex', url: '/audio/thats-jack.mp3', artwork: '/images/vs_studio_caps_1776346579559.png' },
+  { id: 4, title: 'Madonna', artist: 'Vampire Sex', url: '/audio/madonna.mp3', artwork: '/images/vs_studio_jackets_1776346376867.png' },
 ];
 
 export function MediaPlayer() {
@@ -21,7 +21,7 @@ export function MediaPlayer() {
   useEffect(() => {
     if (audioRef.current) {
       if (isPlaying) {
-        audioRef.current.play().catch((err) => console.log('Autoplay prevented:', err));
+        audioRef.current.play().catch(() => {});
       } else {
         audioRef.current.pause();
       }
@@ -58,8 +58,8 @@ export function MediaPlayer() {
   };
 
   return (
-    <div className="bg-[#0A0A0A] border-[1.5px] border-[#1A1612] p-8 w-full max-w-2xl text-[#F2EDE4] font-sans">
-      <audio 
+    <div className="bg-[#131210] border-[1.5px] border-[#4A7C3F]/30 p-8 w-full max-w-2xl text-[#F2EDE4] font-sans">
+      <audio
         ref={audioRef}
         src={tracks[currentTrack].url}
         onTimeUpdate={handleTimeUpdate}
@@ -70,11 +70,11 @@ export function MediaPlayer() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-8 border-b-[1.5px] border-[#1A1612] pb-6">
         <div className="flex gap-6 items-end">
           <div className="w-24 h-24 relative border-[1.5px] border-[#1A1612]">
-            <Image 
-              src={tracks[currentTrack].artwork} 
-              alt={tracks[currentTrack].title} 
-              fill 
-              className="object-cover" 
+            <Image
+              src={tracks[currentTrack].artwork}
+              alt={tracks[currentTrack].title}
+              fill
+              className="object-cover"
             />
           </div>
           <div>
@@ -86,14 +86,14 @@ export function MediaPlayer() {
           </div>
         </div>
         <div className="flex items-center gap-4 self-end">
-          <button onClick={handlePrev} className="hover:text-[#4A7C3F] transition-colors">
+          <button onClick={handlePrev} className="p-2 -m-2 hover:text-[#4A7C3F] transition-colors" aria-label="Previous track">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <polygon points="19 20 9 12 19 4 19 20"></polygon>
               <line x1="5" y1="19" x2="5" y2="5"></line>
             </svg>
           </button>
-          <button 
-            onClick={() => setIsPlaying(!isPlaying)} 
+          <button
+            onClick={() => setIsPlaying(!isPlaying)}
             className="w-12 h-12 bg-[#E8DCC8] rounded-full flex items-center justify-center text-[#1A1612] hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-colors shrink-0"
           >
             {isPlaying ? (
@@ -107,7 +107,7 @@ export function MediaPlayer() {
               </svg>
             )}
           </button>
-          <button onClick={handleNext} className="hover:text-[#4A7C3F] transition-colors">
+          <button onClick={handleNext} className="p-2 -m-2 hover:text-[#4A7C3F] transition-colors" aria-label="Next track">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <polygon points="5 4 15 12 5 20 5 4"></polygon>
               <line x1="19" y1="5" x2="19" y2="19"></line>
@@ -118,9 +118,9 @@ export function MediaPlayer() {
 
       <div className="space-y-4">
         {tracks.map((track, i) => (
-          <div 
-            key={track.id} 
-            className={`flex justify-between items-center p-3 cursor-pointer transition-colors ${currentTrack === i ? 'bg-[#1A1612] border-l-[3px] border-[#4A7C3F]' : 'hover:bg-[#1A1612]/50 border-l-[3px] border-transparent'}`}
+          <div
+            key={track.id}
+            className={`flex justify-between items-center p-3 min-h-[44px] cursor-pointer transition-colors ${currentTrack === i ? 'bg-[#1A1612] border-l-[3px] border-[#4A7C3F]' : 'hover:bg-[#1A1612]/50 border-l-[3px] border-transparent'}`}
             onClick={() => {
               if (currentTrack === i) {
                 setIsPlaying(!isPlaying);

@@ -3,7 +3,7 @@
 import { useScrollAnimations } from '@/hooks/useScrollAnimations';
 import HeroBlob from '@/components/HeroBlob';
 import Image from 'next/image';
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useCallback } from 'react';
 import CrimsonHeader from '@/components/CrimsonHeader';
 import SplashScreen from '@/components/SplashScreen';
 import GlobeSymbol from '@/components/GlobeSymbol';
@@ -17,18 +17,22 @@ import { MediaPlayer } from '@/components/MediaPlayer';
 export default function Home() {
   useScrollAnimations();
   const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
-  const [splashDone, setSplashDone] = useState(false);
-
-  // Show splash on first visit per session
-  useEffect(() => {
-    if (sessionStorage.getItem('vs-splash-seen')) {
-      setSplashDone(true);
+  const [splashDone, setSplashDone] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return !!sessionStorage.getItem('vs-splash-seen');
     }
-    // Dev: clear flag so you can re-test — remove this line before launch
-    // sessionStorage.removeItem('vs-splash-seen');
-  }, []);
+    return false;
+  });
   const [registrySubmitted, setRegistrySubmitted] = useState(false);
+  const [registryLoading, setRegistryLoading] = useState(false);
   const [offerSubmitted, setOfferSubmitted] = useState(false);
+  const [offerLoading, setOfferLoading] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return !!sessionStorage.getItem('vs-splash-seen');
+    }
+    return false;
+  });
 
   const glitchBlocks = useMemo(() => {
     return [...Array(12)].map((_, i) => (i * 7 % 11) > 5 ? 1 : 0);
@@ -41,27 +45,35 @@ export default function Home() {
     }));
   }, []);
 
-  const handleSplashDone = () => {
+  const handleSplashDone = useCallback(() => {
     sessionStorage.setItem('vs-splash-seen', '1');
     setSplashDone(true);
-  };
+    // Delay hero fade-in so it feels like a smooth handoff from the zoom
+    setTimeout(() => setHeroVisible(true), 150);
+  }, []);
 
   return (
     <>
-      {!splashDone && <SplashScreen onDone={handleSplashDone} />}
+      {!splashDone ? (
+        <SplashScreen onDone={handleSplashDone} />
+      ) : (
     <main className="bg-[#0A0A0A] min-h-screen">
       <Navbar />
 
       {/* SECTION 1 — HERO */}
-      <section data-zoom="in" className="bg-[#E8DCC8] text-[#1A1612] relative z-10">
+      <section id="hero-section" data-zoom="in" className="bg-[#E8DCC8] text-[#1A1612] relative z-10">
         <div className="parallax-bg bg-[#E8DCC8]"></div>
         <div className="section-inner relative z-10 pt-32 pb-0 flex flex-col min-h-screen">
 
           {/* Main Wordmark */}
           <div className="flex-grow flex flex-col justify-center items-center px-6 md:px-12 mt-12 mb-8">
             <h1
-              className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center transition-opacity duration-[2000ms]"
-              style={{ opacity: splashDone ? 1 : 0 }}
+              className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center"
+              style={{
+                opacity: heroVisible ? 1 : 0,
+                transform: heroVisible ? 'translateY(0) scale(1)' : 'translateY(30px) scale(0.96)',
+                transition: 'opacity 2.5s cubic-bezier(0.16, 1, 0.3, 1), transform 2.5s cubic-bezier(0.16, 1, 0.3, 1)',
+              }}
             >
               VAMPIRE SEX
             </h1>
@@ -109,10 +121,17 @@ export default function Home() {
       <section
         id="blob-section"
         data-zoom="neutral"
-        className="fixed top-0 left-0 w-full h-screen z-[15] hidden md:block pointer-events-none opacity-0"
+        className="fixed top-0 left-0 w-full h-screen z-[15] hidden md:block opacity-0"
+        style={{ pointerEvents: 'none' }}
       >
         <HeroBlob />
       </section>
+
+      {/* BLOB ANCHOR — invisible spacer in document flow so GSAP can
+          pin here, giving users time to interact with the fixed 3D blob.
+          The blob itself is position:fixed and doesn't occupy flow space,
+          so this div acts as the scroll-position anchor for the pin. */}
+      <div id="blob-anchor" className="relative z-[16] h-0" aria-hidden="true" />
 
       {/* SECTION 2 — ABOUT / 4-QUADRANT GRID */}
       <section id="about-section" data-zoom="neutral" className="bg-[#E8DCC8] text-[#1A1612] border-y-[1.5px] border-[#1A1612] relative z-20 overflow-hidden">
@@ -203,7 +222,7 @@ export default function Home() {
       </section>
 
       {/* SECTION 4 — PRODUCT GRID */}
-      <section data-zoom="out" className="bg-[#0A0A0A] text-[#F2EDE4] py-24 px-6 md:px-12 relative z-30">
+      <section id="products-section" data-zoom="out" className="bg-[#0A0A0A] text-[#F2EDE4] py-24 px-6 md:px-12 relative z-30">
         <div className="parallax-bg bg-[#0A0A0A]"></div>
         <div className="section-inner relative z-10 max-w-[1600px] mx-auto">
           <CrimsonHeader />
@@ -212,7 +231,7 @@ export default function Home() {
             {/* Card 1 — top-left (2-col): zoom IN */}
             <div id="product-tl" className="md:col-span-2 bg-[#E8DCC8] text-[#1A1612] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative product-card">
               <div className="aspect-[4/3] relative mb-8 bg-[#0A0A0A]/5">
-                <Image src="/images/vs_urban_tees_1776346145677.png" alt="Crimson Relic Tee" fill className="object-contain object-center mix-blend-multiply" />
+                <Image src="/images/vs_urban_tees_1776346145677.png" alt="Crimson Relic Tee" fill sizes="(max-width: 768px) 100vw, 66vw" className="object-contain object-center mix-blend-multiply" />
               </div>
               <div className="flex justify-between items-end">
                 <div>
@@ -226,7 +245,7 @@ export default function Home() {
             {/* Card 2 — top-right: zoom OUT */}
             <div id="product-tr" className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative product-card">
               <div className="aspect-square relative mb-8 bg-[#1A1612]">
-                <Image src="/images/vs_urban_hoodies_1776346269547.png" alt="Void Covenant Hoodie" fill className="object-contain object-center opacity-80" />
+                <Image src="/images/vs_urban_hoodies_1776346269547.png" alt="Void Covenant Hoodie" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain object-center opacity-80" />
               </div>
               <div className="flex justify-between items-end">
                 <div>
@@ -241,7 +260,7 @@ export default function Home() {
             <div id="product-bl" className="bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative product-card">
               <div className="absolute top-4 right-4 bg-[#4A7C3F] text-[#F2EDE4] text-xs px-2 py-1 z-10">LOW STOCK</div>
               <div className="aspect-square relative mb-8 bg-[#1A1612]">
-                <Image src="/images/vs_studio_caps_1776346579559.png" alt="Nocturne Crown Snapback" fill className="object-contain object-center opacity-80" />
+                <Image src="/images/vs_studio_caps_1776346579559.png" alt="Nocturne Crown Snapback" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-contain object-center opacity-80" />
               </div>
               <div className="flex justify-between items-end">
                 <div>
@@ -255,7 +274,7 @@ export default function Home() {
             {/* Card 4 — bottom-right (2-col): zoom IN */}
             <div id="product-br" className="md:col-span-2 bg-[#0A0A0A] p-8 group transition-colors duration-200 hover:border-[#4A7C3F] border-[1.5px] border-transparent relative product-card">
               <div className="aspect-[3/2] relative mb-8 bg-[#1A1612]">
-                <Image src="/images/vs_studio_jackets_1776346376867.png" alt="Parish Cloak Jacket" fill className="object-contain object-center opacity-80" />
+                <Image src="/images/vs_studio_jackets_1776346376867.png" alt="Parish Cloak Jacket" fill sizes="(max-width: 768px) 100vw, 66vw" className="object-contain object-center opacity-80" />
               </div>
               <div className="flex justify-between items-end">
                 <div>
@@ -270,13 +289,14 @@ export default function Home() {
       </section>
 
       {/* SECTION 5 — HEX VENOM USB FEATURE */}
-      <section data-zoom="in" className="bg-[#1A1612] text-[#F2EDE4] border-y-[1.5px] border-[#4A7C3F] relative z-40 overflow-hidden">
+      <section id="usb-section" data-zoom="in" className="bg-[#1A1612] text-[#F2EDE4] border-y-[1.5px] border-[#4A7C3F] relative z-40 overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 max-w-[1600px] mx-auto min-h-[400px]">
           <div className="md:col-span-6 lg:col-span-5 relative h-[400px] md:h-auto border-b-[1.5px] md:border-b-0 md:border-r-[1.5px] border-[#4A7C3F] overflow-hidden group">
             <Image
               src="/images/vs_hex_venom_usb_1776351651692.png"
               alt="Hex Venom USB Concept"
               fill
+              sizes="(max-width: 768px) 100vw, 42vw"
               className="object-cover grayscale hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1A1612] to-transparent opacity-60"></div>
@@ -303,13 +323,52 @@ export default function Home() {
                 Secure the Venom
               </button>
             </div>
+
+            {/* USB Contents & Specs */}
+            <div className="grid grid-cols-2 gap-6 border-t border-[#4A7C3F]/30 pt-8 mt-8">
+              <div className="space-y-3">
+                <p className="text-[9px] tracking-[0.35em] text-[#4A7C3F] uppercase">What&apos;s Loaded</p>
+                <ul className="text-[11px] tracking-widest opacity-70 space-y-2 uppercase">
+                  <li>12 Unreleased Tracks</li>
+                  <li>8 Isolated Stems</li>
+                  <li>3 Live Set Recordings</li>
+                  <li>Exclusive DJ Tools</li>
+                </ul>
+              </div>
+              <div className="space-y-3">
+                <p className="text-[9px] tracking-[0.35em] text-[#4A7C3F] uppercase">Specs</p>
+                <ul className="text-[11px] tracking-widest opacity-70 space-y-2 uppercase">
+                  <li>32GB USB 3.0</li>
+                  <li>Zinc Alloy Shell</li>
+                  <li>WAV / 24-bit / 48kHz</li>
+                  <li>Serialized 001–050</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="border-t border-[#4A7C3F]/30 pt-6 mt-6 flex items-center justify-between">
+              <span className="text-[10px] tracking-[0.3em] opacity-30 uppercase font-mono">Limited to 50 Units Worldwide</span>
+              <span className="text-[10px] tracking-[0.3em] text-[#4A7C3F] uppercase">Ships Q3 2026</span>
+            </div>
           </div>
         </div>
       </section>
 
       {/* SECTION 6 — BOOKINGS & EPK */}
-      <section data-zoom="neutral" className="bg-[#0A0A0A] text-[#F2EDE4] py-24 px-6 md:px-12 relative z-50 overflow-hidden">
-        <div className="max-w-[1600px] mx-auto from-bottom">
+      <section id="epk-section" data-zoom="neutral" className="bg-[#0A0A0A] text-[#F2EDE4] py-24 px-6 md:px-12 relative z-50 overflow-hidden">
+        {/* Animated background texture */}
+        <div className="epk-noise-wrap absolute inset-0 pointer-events-none z-0">
+          <svg width="100%" height="100%" className="opacity-[0.04]">
+            <filter id="epk-noise">
+              <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" stitchTiles="stitch" result="noise">
+                <animate attributeName="seed" values="0;100" dur="3s" repeatCount="indefinite" />
+              </feTurbulence>
+              <feColorMatrix type="saturate" values="0" />
+            </filter>
+            <rect width="100%" height="100%" filter="url(#epk-noise)" />
+          </svg>
+        </div>
+        <div className="max-w-[1600px] mx-auto from-bottom relative z-10">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12 lg:gap-24 relative z-10">
 
             {/* Left Column: EPK & Media Player */}
@@ -384,9 +443,33 @@ export default function Home() {
 
       {/* SECTION 7 — BLOODLINE REGISTRY */}
       <section id="bloodline-section" data-zoom="neutral" className="bg-[#0A0A0A] text-[#F2EDE4] py-36 px-6 md:px-12 relative z-50 overflow-hidden border-t-[1.5px] border-[#1A1612]">
-        {/* Ghost wordmark background */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
-          <span className="font-sans text-[24vw] leading-none tracking-tighter text-[#1A1612] whitespace-nowrap">BLOODLINE</span>
+        {/* Ghost wordmark background — dripping / melting blood */}
+        <svg className="absolute w-0 h-0" aria-hidden="true">
+          <defs>
+            <filter id="liquid-melt">
+              <feTurbulence type="fractalNoise" baseFrequency="0.008 0.04" numOctaves="4" seed="3" result="noise">
+                <animate attributeName="seed" values="1;3;5;7;3;1" dur="12s" repeatCount="indefinite" />
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G">
+                <animate attributeName="scale" values="14;22;14" dur="6s" repeatCount="indefinite" />
+              </feDisplacementMap>
+            </filter>
+          </defs>
+        </svg>
+        <div className="bloodline-filter-wrap absolute inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden" style={{ filter: 'url(#liquid-melt)' }}>
+          <span
+            className="font-sans text-[24vw] leading-none tracking-tighter whitespace-nowrap"
+            style={{
+              background: 'linear-gradient(180deg, #FF1A1A 0%, #CC0000 20%, #8B0000 45%, #4A0000 70%, #1A0000 100%)',
+              backgroundSize: '100% 300%',
+              WebkitBackgroundClip: 'text',
+              backgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              animation: 'bloodline-drip 4s linear infinite, bloodline-pulse 3s ease-in-out infinite',
+            }}
+          >
+            BLOODLINE
+          </span>
         </div>
 
         <div className="relative z-10 max-w-[1600px] mx-auto flex flex-col items-center text-center gap-8">
@@ -415,16 +498,33 @@ export default function Home() {
             <>
               <form
                 className="flex flex-col sm:flex-row gap-0 w-full max-w-lg from-left mt-2"
-                onSubmit={(e) => { e.preventDefault(); setRegistrySubmitted(true); }}
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setRegistryLoading(true);
+                  const form = e.currentTarget;
+                  const email = new FormData(form).get('email') as string;
+                  try {
+                    const res = await fetch('/api/registry', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ email }),
+                    });
+                    if (res.ok) setRegistrySubmitted(true);
+                  } finally {
+                    setRegistryLoading(false);
+                  }
+                }}
               >
                 <input
+                  name="email"
                   type="email"
                   required
                   placeholder="YOUR EMAIL ADDRESS"
-                  className="flex-1 bg-transparent border-[1.5px] border-[#4A7C3F] sm:border-r-0 p-4 text-[#F2EDE4] text-xs tracking-widest placeholder:opacity-30 focus:outline-none focus:border-[#E8DCC8] transition-colors"
+                  className="flex-1 bg-transparent border-[1.5px] border-[#4A7C3F] sm:border-r-0 px-4 py-3 min-h-[44px] text-[#F2EDE4] text-xs tracking-widest placeholder:opacity-30 focus:outline-none focus:border-[#E8DCC8] transition-colors"
                 />
                 <button
                   type="submit"
+                  disabled={registryLoading}
                   className="bg-[#4A7C3F] text-[#F2EDE4] px-8 py-4 font-sans text-xs tracking-[0.25em] uppercase hover:bg-[#E8DCC8] hover:text-[#1A1612] transition-all duration-300 border-[1.5px] border-[#4A7C3F] whitespace-nowrap"
                 >
                   SECURE ACCESS
@@ -462,8 +562,8 @@ export default function Home() {
       <section data-zoom="neutral" data-compact className="bg-[#E8DCC8] text-[#1A1612] pt-20 pb-12 px-6 md:px-12 relative z-50 overflow-hidden">
         <footer className="max-w-[1600px] mx-auto">
 
-          {/* Massive closing wordmark */}
-          <div className="overflow-hidden mb-16 from-left">
+          {/* Massive closing wordmark — fade in on scroll */}
+          <div className="overflow-hidden mb-16 from-left" data-fade-in>
             <h2 className="font-sans text-[16vw] leading-[0.85] tracking-tighter text-[#1A1612]">
               VAMPIRE<br />SEX
             </h2>
@@ -536,27 +636,47 @@ export default function Home() {
                   </button>
                 </div>
               ) : (
-                <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); setOfferSubmitted(true); }}>
+                <form className="space-y-6" onSubmit={async (e) => {
+                  e.preventDefault();
+                  setOfferLoading(true);
+                  const form = e.currentTarget;
+                  const fd = new FormData(form);
+                  try {
+                    const res = await fetch('/api/offer', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({
+                        event: fd.get('event'),
+                        date: fd.get('date'),
+                        amount: fd.get('amount'),
+                        context: fd.get('context'),
+                      }),
+                    });
+                    if (res.ok) setOfferSubmitted(true);
+                  } finally {
+                    setOfferLoading(false);
+                  }
+                }}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label htmlFor="offer-event" className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Event Name / Promoter</label>
-                      <input id="offer-event" type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                      <input id="offer-event" name="event" type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
                     </div>
                     <div className="space-y-2">
                       <label htmlFor="offer-date" className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Date & Location</label>
-                      <input id="offer-date" type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                      <input id="offer-date" name="date" type="text" required className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors" />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="offer-amount" className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Offer Amount ($USD)</label>
-                    <input id="offer-amount" type="number" required placeholder="10000" className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] font-sans text-2xl tracking-widest focus:outline-none focus:border-[#E8DCC8] transition-colors" />
+                    <input id="offer-amount" name="amount" type="number" required placeholder="10000" className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] font-sans text-2xl tracking-widest focus:outline-none focus:border-[#E8DCC8] transition-colors" />
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="offer-context" className="text-xs tracking-widest text-[#F2EDE4]/60 uppercase">Additional Context</label>
-                    <textarea id="offer-context" rows={3} className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors"></textarea>
+                    <textarea id="offer-context" name="context" rows={3} className="w-full bg-[#0A0A0A] border-[1.5px] border-[#4A7C3F] p-4 text-[#F2EDE4] focus:outline-none focus:border-[#E8DCC8] transition-colors"></textarea>
                   </div>
-                  <button type="submit" className="w-full bg-[#E8DCC8] text-[#1A1612] py-4 font-sans text-2xl tracking-wide hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-colors">
-                    SEND OFFER
+                  <button type="submit" disabled={offerLoading} className="w-full bg-[#E8DCC8] text-[#1A1612] py-4 font-sans text-2xl tracking-wide hover:bg-[#4A7C3F] hover:text-[#F2EDE4] transition-colors disabled:opacity-50">
+                    {offerLoading ? 'SENDING...' : 'SEND OFFER'}
                   </button>
                 </form>
               )}
@@ -566,6 +686,7 @@ export default function Home() {
       )}
 
     </main>
+      )}
     </>
   );
 }

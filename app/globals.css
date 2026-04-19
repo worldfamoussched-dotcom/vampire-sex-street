@@ -226,10 +226,41 @@ html {
 }
 
 /* ─────────────────────────────────────────────
+   BLOODLINE — reflective liquid texture
+   Animated gradient simulates light moving across
+   a wet, reflective red surface. feTurbulence in
+   the SVG filter adds organic liquid distortion.
+   ───────────────────────────────────────────── */
+@keyframes bloodline-drip {
+  0%   { background-position: 50% 0%; }
+  100% { background-position: 50% 100%; }
+}
+
+@keyframes bloodline-pulse {
+  0%, 100% { opacity: 0.85; }
+  50%      { opacity: 1; }
+}
+
+/* ─────────────────────────────────────────────
    REDUCED MOTION — respect system preference
    Disable all scroll animations for users
    who prefer reduced motion.
    ───────────────────────────────────────────── */
+/* ─────────────────────────────────────────────
+   MOBILE GPU PROTECTION
+   SVG feTurbulence filters are expensive on mobile
+   GPUs. Disable them on small screens to prevent
+   jank and battery drain.
+   ───────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .bloodline-filter-wrap {
+    filter: none !important;
+  }
+  .epk-noise-wrap {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-zoom] {
     transform: none !important;
