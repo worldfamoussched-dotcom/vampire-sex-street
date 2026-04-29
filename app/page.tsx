@@ -62,8 +62,10 @@ export default function Home() {
   const handleSplashDone = useCallback(() => {
     sessionStorage.setItem('vs-splash-seen', '1');
     setSplashDone(true);
-    // Delay hero fade-in so it feels like a smooth handoff from the zoom
-    setTimeout(() => setHeroVisible(true), 150);
+    // Hero fades in immediately — the splash's cream-veil + opacity fade
+    // already cross-dissolves into the page underneath, so we want the
+    // wordmark already brightening up as the splash dissolves away.
+    setTimeout(() => setHeroVisible(true), 30);
   }, []);
 
   return (
@@ -86,7 +88,7 @@ export default function Home() {
               className="font-sans text-[15vw] leading-[0.8] tracking-tighter text-[#1A1612] w-full text-center"
               style={{
                 opacity: heroVisible ? 1 : 0,
-                transition: 'opacity 0.3s ease',
+                transition: 'opacity 0.9s ease',
               }}
             >
               <TextScramble text="VAMPIRE SEX" active={heroVisible} duration={1800} />
